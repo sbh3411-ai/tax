@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피부양자 자격 체크리스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 세무사 사무실의 실무 점검표. 차분하고 정확하게.
+IDEA: 공단 피부양자 신고서 옆에 놓고 한 줄씩 체크하는 점검표.
+PICTURE: 입력 즉시 바뀌는 판정 패널(소득·재산 미터와 큰 결론).
+COLOUR and TYPE: 흰 바탕, 잉크 #0b0b10, 시그널 그린 #00a862 판정 밴드, 탈락은 #d1362f. Noto Sans KR + Space Grotesk 숫자.
+LAYOUT: 왼쪽 입력 체크리스트, 오른쪽 고정 판정 패널. 600px 아래는 판정이 위로.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mute:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e3e6e8,#1d3328);--card:light-dark(#f6f8f7,#0d1f16);--g:#00a862;--gs:light-dark(#eafaf2,#0f2a1c);--r:#d1362f;--rs:light-dark(#fdecea,#2b1312);--a:#c98a00;--as:light-dark(#fff6df,#2a2108)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:28px}
+section{border-top:2px solid var(--ink);padding:18px 0 26px}
+h2{font-size:20px;margin:0 0 4px;font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row label{font-weight:500}.row small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.num input{width:100%;border:0;background:transparent;color:var(--ink);font:500 16px "Space Grotesk",sans-serif;padding:10px;text-align:right;min-height:44px}
+.num span{padding-right:10px;color:var(--mute);font-size:14px;white-space:nowrap}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--g);flex:none}
+.chk small{display:block;color:var(--mute);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.seg label{border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input:focus-visible,.seg label:has(input:focus-visible),button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{position:sticky;top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.verdict{padding:24px;background:var(--g);color:#fff}
+.verdict.no{background:var(--r)}.verdict.mid{background:var(--a)}
+.verdict .k{font-size:14px;opacity:.9}
+.verdict .v{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.1;margin:4px 0}
+.verdict p{margin:0;font-size:15px}
+.meters{padding:20px 24px;background:var(--card)}
+.m{margin-bottom:16px}.m:last-child{margin-bottom:0}
+.mh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.mh b{font:700 15px "Space Grotesk",sans-serif;white-space:nowrap}
+.bar{height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:6px;transition:width .25s}
+.bar i.no{background:var(--r)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.items{list-style:none;margin:0;padding:16px 24px;border-top:1px solid var(--line)}
+.items li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:7px 0;font-size:15px}
+.ok::before{content:"✓";color:var(--g);font-weight:800}
+.ng::before{content:"✕";color:var(--r);font-weight:800}
+.ck::before{content:"!";color:var(--a);font-weight:800;text-align:center}
+.act{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 20px}
+button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.notes{font-size:14px;color:var(--mute);border-top:1px solid var(--line);margin-top:8px}
+.notes li{margin:4px 0}
+.cta{margin-top:32px;background:var(--gs);border-radius:14px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.cta p{margin:6px 0 0}
+.ctab{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.ctab strong{font-size:18px}
+.ctab a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;border-radius:8px;background:var(--g);color:#fff;font-weight:700;text-decoration:none}
+.ctab a.sec{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+@media(max-width:700px){.cta{grid-template-columns:minmax(0,1fr)}}
+.foot{font-size:13px;color:var(--mute);margin-top:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.panel{position:static;order:-1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<p style="margin:0 0 12px;font-size:15px"><a href="./" style="color:var(--g);font-weight:700;text-decoration:none">← 신보현세무회계사무소 홈</a></p>
+<h1>건강보험 피부양자 자격 체크리스트</h1>
+<p class="sub">국민건강보험법 시행규칙 제2조, 별표 1(부양요건), 별표 1의2(소득·재산요건) 기준. 금액은 만원 단위로 입력하면 판정이 바로 바뀝니다.</p>
+
+<div class="grid">
+<div id="form">
+
+<section>
+<h2>1. 대상자 구분</h2>
+<p class="hint">재산요건 한도가 달라집니다.</p>
+<div class="seg" role="radiogroup" aria-label="대상자 구분">
+<label><input type="radio" name="rel" value="gen" checked>배우자·부모·자녀 등</label>
+<label><input type="radio" name="rel" value="sib">형제자매</label>
+</div>
+</section>
+
+<section>
+<h2>2. 부양요건 (별표 1)</h2>
+<p class="hint">해당 항목을 모두 확인하세요.</p>
+<label class="chk"><input type="checkbox" id="b1"><span>직장가입자와의 관계가 피부양자 범위에 해당<small>배우자, 직계존속(배우자의 직계존속 포함), 직계비속(배우자의 직계비속 포함)과 그 배우자, 형제자매</small></span></label>
+<label class="chk"><input type="checkbox" id="b2"><span>주로 직장가입자에게 생계를 의존 (동거 또는 비동거 부양 인정 요건 충족)</span></label>
+<label class="chk sibonly" hidden><input type="checkbox" id="b3"><span>형제자매 추가요건 충족<small>미혼(이혼·사별 포함)이면서 65세 이상, 30세 미만, 장애인 또는 상이등급 판정 국가유공자·보훈보상대상자</small></span></label>
+<label class="chk"><input type="checkbox" id="b4"><span>외국인·재외국민이면 거주요건 확인 (해당 없으면 체크)<small>2024.4.3 이후 입국자는 국내 거주기간 요건 추가. 직장가입자의 배우자·미성년 자녀는 제외</small></span></label>
+</section>
+
+<section>
+<h2>3. 소득 (전년도 귀속, 만원)</h2>
+<p class="hint">근로·연금소득은 피부양자 판정에서 전액 반영합니다. 지역보험료 산정용 50% 평가와 혼동 주의.</p>
+<div class="row"><label for="i_int">이자 + 배당소득<small>합계 1,000만원 이하면 미반영, 초과 시 전액 반영 (공단 실무)</small></label><div class="num"><input id="i_int" inputmode="numeric"><span>만원</span></div></div>
+<div class="row"><label for="i_wage">근로소득<small>총급여 기준 (비과세 제외, 근로소득공제 전)</small></label><div class="num"><input id="i_wage" inputmode="numeric"><span>만원</span></div></div>
+<div class="row"><label for="i_pen">연금소득<small>공적연금 수령액</small></label><div class="num"><input id="i_pen" inputmode="numeric"><span>만원</span></div></div>
+<div class="row"><label for="i_etc">기타소득<small>필요경비 차감 후 소득금액</small></label><div class="num"><input id="i_etc" inputmode="numeric"><span>만원</span></div></div>
+<div class="row"><label for="i_biz">사업소득<small>필요경비 차감 후 소득금액 (재건축 사업소득 제외)</small></label><div class="num"><input id="i_biz" inputmode="numeric"><span>만원</span></div></div>
+<label class="chk"><input type="checkbox" id="c_reg"><span>사업자등록이 있음</span></label>
+<label class="chk"><input type="checkbox" id="c_rent"><span>주택임대소득이 있음 (부동산업)<small>사업자등록이 없어도 500만원 이하 특례 적용 불가</small></span></label>
+<label class="chk"><input type="checkbox" id="c_dis"><span>등록 장애인, 또는 상이등급 판정 국가유공자·보훈보상대상자<small>사업소득 500만원 이하면 등록 여부와 관계없이 사업소득 없는 것으로 봄</small></span></label>
+<label class="chk"><input type="checkbox" id="c_rec"><span>주택재건축사업 사업소득이 있음<small>재건축 사업소득을 제외하고 판정 (사업자등록증 사본 등 공단 요구서류 제출)</small></span></label>
+</section>
+
+<section>
+<h2>4. 배우자</h2>
+<label class="chk"><input type="checkbox" id="c_mar"><span>피부양자가 되려는 사람이 기혼</span></label>
+<label class="chk" id="spw" hidden><input type="checkbox" id="c_sp"><span>배우자도 소득요건을 모두 충족<small>부부 중 한 사람이라도 소득요건 미충족 시 둘 다 탈락</small></span></label>
+</section>
+
+<section>
+<h2>5. 재산 (당해 6월 1일 재산세 과세표준, 만원)</h2>
+<p class="hint">토지·건축물·주택·선박·항공기의 재산세 과세표준 합계. 전월세 보증금·자동차는 미반영.</p>
+<div class="row"><label for="i_prop">재산세 과세표준 합계<small>공시가격이 아니라 과세표준</small></label><div class="num"><input id="i_prop" inputmode="numeric"><span>만원</span></div></div>
+</section>
+
+<ul class="notes">
+<li>판정 시기: 매년 11월 정기 판정. 전년도 귀속 소득자료와 당해 6월 1일 재산세 자료로 11월~다음 해 10월에 적용.</li>
+<li>경계값: 기준은 모두 "이하"이므로 2,000만원 정확히는 충족, 1원이라도 초과하면 탈락.</li>
+<li>이 체크리스트는 참고용입니다. 개인의 사정에 따라 결과가 달라질 수 있으며, 최종 판정은 공단 자료에 따릅니다.</li>
+</ul>
+</div>
+
+<aside class="panel" aria-live="polite">
+<div class="verdict" id="vd"><div class="k">판정</div><div class="v" id="vv">충족</div><p id="vp"></p></div>
+<div class="meters">
+<div class="m"><div class="mh"><span>반영 소득 합계 / 2,000만원</span><b id="mi"></b></div><div class="bar"><i id="bi"></i></div></div>
+<div class="m"><div class="mh"><span id="pl">재산 과표 / 5억 4천만원</span><b id="mp"></b></div><div class="bar"><i id="bp"></i></div></div>
+</div>
+<ul class="items" id="items"></ul>
+<div class="act"><button class="p" id="copy">결과 복사</button><button id="reset">초기화</button></div>
+</aside>
+</div>
+<div class="cta">
+<div><h2>참고용 체크리스트입니다</h2>
+<p>이 체크리스트는 일반적인 기준을 정리한 것으로, 개인의 소득·재산 구성과 사정에 따라 실제 판정 결과는 달라질 수 있습니다. 참고용으로만 활용해 주시고, 최종 자격 여부는 국민건강보험공단(1577-1000)에서 확인하시기 바랍니다.</p></div>
+<div class="ctab">
+<strong>신보현세무회계사무소</strong>
+<span>세무사 신보현</span>
+<a href="./#request">상담 신청하기</a>
+<a class="sec" href="tel:032-341-3414">전화 032-341-3414</a>
+<span>이메일 sbh3411@naver.com</span>
+<span>인천광역시 서해구 봉오재3로110번길 7, 가정봄프라자 403호</span>
+</div>
+</div>
+<p class="foot">신보현세무회계사무소 · 근거: 국민건강보험법 시행규칙 별표 1, 별표 1의2</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nums=['i_int','i_wage','i_pen','i_etc','i_biz','i_prop'];
+const boxes=['b1','b2','b3','b4','c_reg','c_rent','c_dis','c_rec','c_mar','c_sp'];
+const KEY='nhis-dep-check';
+const v=id=>{const n=parseFloat(String($(id).value).replace(/[^0-9.]/g,''));return isNaN(n)?0:n};
+const fmt=n=>{const e=Math.floor(n/10000),m=Math.round(n%10000);return e?`${e}억${m?' '+m.toLocaleString()+'만':''}원`:`${m.toLocaleString()}만원`};
+let summary='';
+
+function calc(){
+  const sib=document.querySelector('input[name=rel]:checked').value==='sib';
+  document.querySelector('.sibonly').hidden=!sib;
+  $('spw').hidden=!$('c_mar').checked;
+  const fin=v('i_int'),biz=v('i_biz'),prop=v('i_prop');
+  const finR=fin>1000?fin:0;
+  const total=finR+v('i_wage')+v('i_pen')+v('i_etc')+biz;
+  const out=[];const add=(c,t)=>out.push([c,t]);
+
+  const dep=$('b1').checked&&$('b2').checked&&$('b4').checked&&(!sib||$('b3').checked);
+  add(dep?'ok':'ck',dep?'부양요건 체크 완료':'부양요건 항목 확인 필요');
+
+  const incOk=total<=2000;
+  add(incOk?'ok':'ng',`소득 합계 ${fmt(total)} ${incOk?'≤':'>'} 2,000만원`+(fin>0?` (금융소득 ${finR?'전액 반영':'1,000만원 이하로 미반영'})`:''));
+
+  let bizOk=true;
+  if(biz>0){
+    const regOk=!$('c_reg').checked&&!$('c_rent').checked;
+    bizOk=biz<=500&&(regOk||$('c_dis').checked);
+    let why;
+    if(biz>500)why='500만원 초과';
+    else if(bizOk)why=$('c_dis').checked&&!regOk?'장애인·유공자 특례':'미등록·주택임대 아님';
+    else why=$('c_rent').checked?'주택임대소득은 미등록 특례 불가':'사업자등록 있음';
+    add(bizOk?'ok':'ng',`사업소득 ${fmt(biz)}: ${bizOk?'없는 것으로 봄':'요건 미충족'} (${why})`);
+  }else add('ok','사업소득 없음');
+  if($('c_rec').checked)add('ck','재건축 사업소득은 제외하고 입력. 공단 인정 서류 필요');
+
+  let spOk=true;
+  if($('c_mar').checked){spOk=$('c_sp').checked;add(spOk?'ok':'ng',spOk?'배우자도 소득요건 충족':'배우자 소득요건 미확인 또는 미충족')}
+
+  const lim=sib?18000:54000;let propOk,propMsg;
+  if(sib){propOk=prop<=18000;propMsg=`재산 과표 ${fmt(prop)} ${propOk?'≤':'>'} 1억 8천만원 (형제자매)`}
+  else if(prop<=54000){propOk=true;propMsg=`재산 과표 ${fmt(prop)} ≤ 5억 4천만원`}
+  else if(prop<=90000){propOk=total<=1000;propMsg=`재산 과표 5억 4천만원 초과 9억 이하: 소득 ${fmt(total)} ${propOk?'≤':'>'} 1,000만원`}
+  else{propOk=false;propMsg=`재산 과표 ${fmt(prop)} > 9억원 (소득 무관 탈락)`}
+  add(propOk?'ok':'ng',propMsg);
+
+  const fail=!(incOk&&bizOk&&spOk&&propOk);
+  const vd=$('vd');vd.className='verdict'+(fail?' no':dep?'':' mid');
+  $('vv').textContent=fail?'요건 미충족':dep?'요건 충족':'소득·재산 충족';
+  $('vp').textContent=fail?'아래 ✕ 항목으로 피부양자 자격이 인정되지 않습니다.':dep?'소득·재산·부양요건을 모두 충족합니다.':'부양요건 항목을 마저 확인하세요.';
+
+  $('mi').textContent=fmt(total);
+  $('bi').style.width=Math.min(100,total/2000*100)+'%';$('bi').className=incOk?'':'no';
+  const pmax=sib?18000:90000;
+  $('pl').textContent=sib?'재산 과표 / 1억 8천만원':'재산 과표 / 5억 4천 (조건부 9억)';
+  $('mp').textContent=fmt(prop);
+  $('bp').style.width=Math.min(100,prop/(sib?lim:54000)*100)+'%';$('bp').className=propOk&&prop<=lim?'':(propOk?'':'no');
+
+  $('items').innerHTML=out.map(([c,t])=>`<li class="${c}"><span>${t.replace(/[&<>]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]))}</span></li>`).join('');
+  summary=`[피부양자 자격 점검] ${$('vv').textContent}\n`+out.map(([c,t])=>`${c==='ok'?'✓':c==='ng'?'✕':'!'} ${t}`).join('\n')+'\n(근거: 국민건강보험법 시행규칙 별표 1, 별표 1의2 / 신보현세무회계사무소)';
+  save();
+}
+function save(){try{const d={rel:document.querySelector('input[name=rel]:checked').value};nums.forEach(i=>d[i]=$(i).value);boxes.forEach(i=>d[i]=$(i).checked);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;const r=document.querySelector(`input[name=rel][value="${d.rel==='sib'?'sib':'gen'}"]`);if(r)r.checked=true;nums.forEach(i=>{if(d[i]!=null)$(i).value=String(d[i])});boxes.forEach(i=>$(i).checked=!!d[i])}catch(e){}}
+
+$('form').addEventListener('input',calc);
+$('form').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{nums.forEach(i=>$(i).value='');boxes.forEach(i=>$(i).checked=false);document.querySelector('input[name=rel][value=gen]').checked=true;calc()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(summary);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='결과 복사',1500)});
+load();calc();
+}
+</script>
+</body>
+</html>
