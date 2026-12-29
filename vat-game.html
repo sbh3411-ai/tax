@@ -23,6 +23,13 @@ const CONFIG = {
   homeUrl:  "https://sbhtax.co.kr/",
   shareUrl: "https://sbhtax.co.kr/vat-game.html",
 
+  /* 게임에서 연결하는 블로그 글. 주소나 제목이 바뀌면 여기만 고칩니다. */
+  blog: {
+    simple: {t:"간이과세자 부가세 신고, 낼 세금이 없어도 해야 하나요 (4,800만원 기준)", u:"https://blog.naver.com/sbh3411/224535214931"},
+    first:  {t:"부가세 신고 처음 하는 사업자가 빠뜨리는 것 6가지", u:"https://blog.naver.com/sbh3411/224529445105"},
+    car:    {t:"부가세 환급되는 차, 안 되는 차 (제조사별 공제 차량 · 카니발 9인승 · 픽업트럭)", u:"https://blog.naver.com/sbh3411/224529447053"}
+  },
+
   /* 계산 기준 (2026년 제2기 확정신고). 법이 바뀌면 여기 숫자를 고칩니다. */
   period:   {label:"2026년 7월 ~ 12월", days:184, yearDays:365, due:"2027년 1월 25일"},
   depositRate: 0.031,          // 간주임대료 이자율 (부가가치세법 시행규칙 제47조)
@@ -156,6 +163,11 @@ header{background:rgba(247,244,237,.94);border-bottom:1px solid var(--line);posi
 .miss li{padding:13px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
 .miss li:first-child{border-top:0}
 .miss b{display:block;color:var(--ink);font-size:16px}
+.more{display:block;margin-top:6px;font-weight:700;font-size:14.5px;color:var(--green-2)}
+.reads h3{font-size:19px;letter-spacing:-.02em;margin-bottom:6px}
+.reads a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-weight:600;font-size:15.5px}
+.reads a:first-of-type{border-top:0}
+.reads i{font-style:normal;color:var(--green);font-weight:800}
 .cta{display:grid;gap:10px;margin-top:12px}
 .okbox{margin-top:16px;padding:16px;border-radius:12px;background:#e6f3ea;color:#1e5a34;font-size:15px}
 .okbox b{display:block;font-size:17px;margin-bottom:4px}
@@ -217,6 +229,8 @@ document.querySelectorAll('img[data-logo]').forEach(i => i.src = LOGO);
 document.querySelectorAll('[data-home]').forEach(a => a.href = CONFIG.homeUrl);
 
 const C = CONFIG, MAN = 10000;
+const FROM = (new URLSearchParams(location.search).get('from') || '').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+const more = k => `<a class="more" href="${C.blog[k].u}" target="_blank" rel="noopener">블로그에서 자세히 보기 →</a>`;
 const A = {};                 // 답변
 let steps = [], idx = 0, lastShown = {}, sentBody = null;
 
@@ -349,7 +363,7 @@ function build(){
           tip:'<b>가장 자주 빠지는 칸</b>입니다. 통장 입금 내역과 맞지 않으면 나중에 소명 요청을 받을 수 있습니다.'});
   if(ind === 'rent') s.push({k:'deposit', t:'money', kick:'보증금', h:'임차인에게 받아 둔 보증금 합계는 얼마인가요?', d:'상가·사무실 보증금만 적어 주세요. 주택 보증금은 넣지 않습니다.',
           tip:`보증금에도 부가세가 붙습니다. 보증금에 연 ${(C.depositRate*100).toFixed(1)}% 이자를 받은 것으로 보는 <b>간주임대료</b>입니다.`});
-  s.push({t:'quiz', kick:'OX 퀴즈 1', h:'매출이 0원이면 부가세 신고를 안 해도 된다?', ans:'X',
+  s.push({t:'quiz', kick:'OX 퀴즈 1', h:'매출이 0원이면 부가세 신고를 안 해도 된다?', ans:'X', link: simple ? 'simple' : 'first',
           ex:'매출이 없어도 신고는 해야 합니다. 이른바 "무실적 신고"입니다. 매입이 있었다면 신고해야 환급도 받을 수 있습니다.'});
   if(simple){
     s.push({k:'bAll', t:'money', kick:'매입', h:'1년 동안 세금계산서나 사업용 카드로 산 금액은 얼마인가요?', d:inc + ' 재료비, 임차료, 비품 등을 모두 더한 금액입니다.',
@@ -363,7 +377,7 @@ function build(){
           tip:'이런 지출은 <b>고정자산 매입</b> 칸에 따로 적습니다. 금액이 크면 환급이 나올 수 있고, 세무서가 내용을 확인하는 경우가 많습니다.'});
     s.push({k:'bCard', t:'money', kick:'매입 3', h:'사업용 카드·현금영수증으로 산 금액은 얼마인가요?', d:inc + ' 사업에 쓴 것만 적어 주세요.',
           tip:'카드로 샀다고 모두 공제되지는 않습니다. <b>간이과세자·면세사업자에게서 산 것</b>은 빼야 합니다.'});
-    s.push({t:'quiz', kick:'OX 퀴즈 2', h:'사장님 승용차 주유비도 부가세를 공제받을 수 있다?', ans:'X',
+    s.push({t:'quiz', kick:'OX 퀴즈 2', h:'사장님 승용차 주유비도 부가세를 공제받을 수 있다?', ans:'X', link:'car',
           ex:'일반 승용차의 구입비·주유비·수리비는 공제되지 않습니다. 경차, 9인승 이상 승합차, 화물차는 공제됩니다.'});
     s.push({k:'bNo', t:'money', small:1, kick:'공제 안 되는 매입', h:'방금 적은 매입 중 승용차 비용이나 접대비는 얼마인가요?', d:inc + ' 승용차 주유·수리비, 거래처 접대 식사비·선물비 등입니다.',
           tip:'이 금액은 <b>공제받지 못할 매입세액</b> 칸으로 갑니다. 그대로 공제받으면 나중에 가산세와 함께 추징됩니다.'});
@@ -434,7 +448,7 @@ function show(){
   if(st.t === 'quiz'){
     const done = pick => {
       const ok = pick === st.ans;
-      $('#verdict').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><b>${ok ? '정답입니다!' : '아쉽지만 틀렸습니다'} (정답: ${st.ans})</b>${st.ex}<small>일반적인 경우를 기준으로 한 설명이며, 개별 사정에 따라 달라질 수 있습니다.</small></div>`;
+      $('#verdict').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><b>${ok ? '정답입니다!' : '아쉽지만 틀렸습니다'} (정답: ${st.ans})</b>${st.ex}${st.link ? more(st.link) : ''}<small>일반적인 경우를 기준으로 한 설명이며, 개별 사정에 따라 달라질 수 있습니다.</small></div>`;
       $$('[data-ox]', box).forEach(b => { b.disabled = true; b.classList.toggle('on', b.dataset.ox === pick); });
       $('#nextBtn').hidden = false;
     };
@@ -474,7 +488,7 @@ function rangeText(n){
 function missed(o){
   const m = [], ind = A.ind, simple = A.type === 'simple';
   if(simple){
-    if(o.exempt) m.push(['납부의무는 면제되지만 신고는 해야 합니다', '1년 매출이 4,800만 원 미만이면 세금은 내지 않습니다. 다만 신고를 빠뜨리면 다음 해 세금 계산과 각종 증명 발급에 문제가 생길 수 있습니다.']);
+    if(o.exempt) m.push(['납부의무는 면제되지만 신고는 해야 합니다', '1년 매출이 4,800만 원 미만이면 세금은 내지 않습니다. 다만 신고를 빠뜨리면 다음 해 세금 계산과 각종 증명 발급에 문제가 생길 수 있습니다.', 'simple']);
     m.push(['일반과세자로 바뀌는 시점', '매출이 늘면 다음 해 7월부터 일반과세자로 전환될 수 있습니다. 전환 시점의 재고와 설비에 대한 세금 정산을 미리 따져 봐야 합니다.']);
     if(ind === 'service') m.push(['업종에 따라 달라지는 부가가치율', '이 게임은 서비스업을 30%로 계산했습니다. 전문·과학·기술 서비스업처럼 40%가 적용되는 업종이면 세금이 더 나옵니다.']);
   } else {
@@ -489,7 +503,7 @@ function missed(o){
     if(o.pay < 0) m.push(['환급 신고는 세무서가 확인합니다', '매입이 매출보다 많아 환급이 예상됩니다. 환급 신고는 증빙 요청이 오는 경우가 많아 자료를 미리 갖춰 두어야 합니다.']);
   }
   if(A.ckCard !== '예') m.push(['사업용 카드 등록', '홈택스에 사업용 신용카드를 등록해 두면 매입 내역이 자동으로 모입니다. 등록 전 사용분은 카드사 자료를 따로 받아야 공제받을 수 있습니다.']);
-  m.push(['카드로 산 것 중 공제 안 되는 항목', '간이과세자·면세사업자에게서 산 것, 사업과 관련 없는 지출은 공제에서 빼야 합니다. 건별로 가려내는 작업이 필요합니다.']);
+  m.push(['카드로 산 것 중 공제 안 되는 항목', '간이과세자·면세사업자에게서 산 것, 사업과 관련 없는 지출은 공제에서 빼야 합니다. 건별로 가려내는 작업이 필요합니다.', 'first']);
   return m.slice(0, 5);
 }
 function finish(){
@@ -516,6 +530,7 @@ function finish(){
       <button class="btn" id="unlockBtn">정확한 금액 보기</button>
     </div>
     <div class="res" id="openBox" hidden></div>
+    <div class="res reads"><h3>함께 읽으면 좋은 글</h3>${(A.type === 'simple' ? ['simple','first','car'] : ['first','car','simple']).map(k => `<a href="${C.blog[k].u}" target="_blank" rel="noopener">${C.blog[k].t}<i>→</i></a>`).join('')}</div>
   </div><div class="sheet" id="sheet"></div></div>`;
   lastShown = {}; drawSheet(head);
   window.scrollTo({top:0});
@@ -538,7 +553,7 @@ function finish(){
     const want = $('#wantCall').checked, s = rows(), nm = $('#nm').value.trim();
     const body = {_subject:`[부가세 게임] ${want ? '연락 희망' : '연락 원치 않음'} · ${INDNAME[A.ind]} · ${refund ? '환급 ' : ''}${won(Math.abs(o.final))}원`,
       '연락처':ph.value, ...(nm ? {'성함·상호':nm} : {}), '신고대리 안내 연락':want ? '희망함' : '원하지 않음 (연락하지 마세요)', '사업자 유형':A.type === 'simple' ? '간이과세자' : '일반과세자', '업종':INDNAME[A.ind],
-      '예상 세액':(refund ? '환급 ' : '납부 ') + won(Math.abs(o.final)) + '원', '절세 등급':`${sc.name} (${sc.p}점)`,
+      '예상 세액':(refund ? '환급 ' : '납부 ') + won(Math.abs(o.final)) + '원', '절세 등급':`${sc.name} (${sc.p}점)`, '유입 경로':FROM === 'blog' ? '블로그' : FROM || '홈페이지·직접',
       '신고서':s.rows.filter(r => !r.sec && !r.fin).map(r => `${r.no} ${r.nm}: ${r.txt || won(r.val)}`).join('\n'),
       '구간으로 답한 항목':Object.keys(A).filter(k => k[0] === '~').length + '개'};
     btn.disabled = true; btn.textContent = '확인 중…';
@@ -560,7 +575,7 @@ function reveal(o, refund, want){
   $('#lockBox').hidden = true;
   const box = $('#openBox'); box.hidden = false;
   box.innerHTML = `<h2>놓치기 쉬운 항목</h2>
-    <ul class="miss">${missed(o).map(m => `<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ul>
+    <ul class="miss">${missed(o).map(m => `<li><b>${m[0]}</b>${m[1]}${m[2] ? more(m[2]) : ''}</li>`).join('')}</ul>
     <p class="note">위 항목은 증빙을 직접 봐야 판단할 수 있어 이 게임에서는 계산하지 않았습니다.</p>
     <div id="applyBox"></div>
     <div class="cta"><a class="btn ghost" href="tel:${C.phone.replace(/\D/g,'')}">전화 상담 ${C.phone}</a></div>`;
