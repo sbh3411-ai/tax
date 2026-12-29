@@ -147,7 +147,16 @@ const CONFIG = {
      Formspree(https://formspree.io) 같은 폼 수신 서비스나
      직접 만든 서버의 주소를 넣으면 '의뢰 접수하기'를 누를 때 그곳으로 전송됩니다.
      비워 두면 전송되지 않고, 접수 내용 요약 화면만 표시됩니다. */
-  endpoint:   "https://formspree.io/f/mzerrpwj"
+  endpoint:   "https://formspree.io/f/mzerrpwj",
+
+  /* 상단 '신고대리 접수' 코너. from ~ to 기간(한국 시간)에만 자동으로 나타나고, 끝나면 사라집니다.
+     id: vat(부가가치세) / income(종합소득세), to: 신고기한 (주말·공휴일이면 다음 영업일로 적기)
+     close: 온라인 접수 마감일 (다음 날부터 to 까지는 '접수 마감, 전화 문의' 안내로 바뀜. 없으면 to 까지 접수)
+     미리보기: https://sbhtax.co.kr/?season=income */
+  seasons: [
+    {id:"vat",    from:"2026-12-29", close:"2027-01-21", to:"2027-01-25"},
+    {id:"income", from:"2027-05-01", to:"2027-05-31"}
+  ]
 };
 /* 로고 이미지 (명함에서 잘라 넣은 것 — 수정하지 마세요) */
 const LOGO = "data:image/png;base64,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";
@@ -205,6 +214,19 @@ header{position:sticky;top:0;z-index:50;background:rgba(247,244,237,.92);backdro
 .btn.ghost:hover{background:var(--green-soft)}
 .btn.sm{padding:9px 16px;font-size:14px}
 
+/* season */
+.season{background:var(--green);color:#fff;padding:34px 0}
+.season-in{display:grid;grid-template-columns:1fr auto;gap:20px 48px;align-items:center}
+.season-due{font-size:15px;font-weight:700;color:#f6cf7f}
+.season h2{margin:4px 0 8px;font-size:clamp(25px,3.2vw,34px)}
+.season p{font-size:16px;color:#dbe6f2;max-width:640px}
+.season .fine{font-size:14px;color:#c0d2e6;margin-top:6px}
+.season-act{display:flex;flex-direction:column;gap:10px;min-width:230px}
+.season-act .btn{background:#fff;color:var(--green);padding:15px 22px;font-size:16px}
+.season-act .btn:hover{background:var(--amber-soft)}
+.season-act .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.season-act .btn.ghost:hover{background:rgba(255,255,255,.12)}
+
 /* hero */
 .hero{padding:76px 0 84px;background:
   radial-gradient(900px 420px at 88% -10%,#dde7f2 0,transparent 65%),var(--paper)}
@@ -260,6 +282,7 @@ fieldset[disabled]{display:none}
 .num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
 .types{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .types label{position:relative}
+.types .wide{grid-column:1/-1}
 .types input{position:absolute;opacity:0;inset:0}
 .types span{display:block;text-align:center;padding:16px 6px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:15.5px;transition:.12s;cursor:pointer}
 .types small{display:block;font-weight:500;font-size:12.5px;color:var(--ink-3);margin-top:2px}
@@ -333,11 +356,15 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
 @media(max-width:960px){
   .hero-grid,.form-grid,.about-grid{grid-template-columns:1fr;gap:36px}
   .side{position:static}
+  .season-in{grid-template-columns:1fr}
+  .season-act{flex-direction:row;flex-wrap:wrap}
+  .season-act .btn{flex:1 1 200px}
   .cards,.steps,.info{grid-template-columns:repeat(2,1fr)}
   .menu{display:none}
 }
 @media(max-width:560px){
   section{padding:64px 0}
+  .season{padding:26px 0}
   .wrap{padding:0 16px}
   .cards,.steps,.info,.row{grid-template-columns:1fr}
   .row{gap:0}
@@ -368,6 +395,35 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
 </header>
 
 <main id="top">
+  <!-- 신고 시즌 코너: 표시 기간은 맨 위 CONFIG 의 seasons 에서 정합니다 -->
+  <div class="season" data-season="vat" hidden>
+    <div class="wrap season-in">
+      <div>
+        <div class="season-due" data-due></div>
+        <h2>부가세 신고, 이번 한 번만 맡기셔도 됩니다</h2>
+        <p>매달 기장을 맡기지 않아도 1월 부가가치세 신고만 따로 접수합니다. 처음 신고하시는 분은 아시는 만큼만 적어 주세요.</p>
+        <p class="fine">접수만으로는 비용이 발생하지 않습니다.</p>
+      </div>
+      <div class="season-act">
+        <a href="#request" class="btn" data-pick="부가가치세 신고">신고대리 접수하기</a>
+        <a class="btn ghost" data-tel href="tel:0323413414">전화 상담 <span data-c="phone">032-341-3414</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="season" data-season="income" hidden>
+    <div class="wrap season-in">
+      <div>
+        <div class="season-due" data-due></div>
+        <h2>종합소득세 신고, 이번 한 번만 맡기셔도 됩니다</h2>
+        <p>매달 기장을 맡기지 않아도 5월 종합소득세 신고만 따로 접수합니다. 사업자, 프리랜서, 부업 소득이 있는 직장인 모두 가능합니다.</p>
+        <p class="fine">성실신고확인대상 사업자는 6월 30일까지입니다. 접수만으로는 비용이 발생하지 않습니다.</p>
+      </div>
+      <div class="season-act">
+        <a href="#request" class="btn" data-pick="종합소득세 신고">신고대리 접수하기</a>
+        <a class="btn ghost" data-tel href="tel:0323413414">전화 상담 <span data-c="phone">032-341-3414</span></a>
+      </div>
+    </div>
+  </div>
   <!-- HERO -->
   <div class="hero">
     <div class="wrap hero-grid">
@@ -506,6 +562,8 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
           <fieldset class="group">
             <legend><i class="num">1</i>어떤 업무인가요?<span class="req">*</span></legend>
             <div class="types" id="types">
+              <label class="wide" data-type="vat" hidden><input type="radio" name="업무" value="부가가치세 신고"><span>부가가치세 신고대리<small>이번 신고만 의뢰</small></span></label>
+              <label class="wide" data-type="income" hidden><input type="radio" name="업무" value="종합소득세 신고"><span>종합소득세 신고대리<small>이번 신고만 의뢰</small></span></label>
               <label><input type="radio" name="업무" value="기장"><span>기장<small>세무대리</small></span></label>
               <label><input type="radio" name="업무" value="상속세"><span>상속세<small>신고</small></span></label>
               <label><input type="radio" name="업무" value="증여세"><span>증여세<small>신고</small></span></label>
@@ -516,6 +574,64 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
           <div class="group">
             <div class="group-title"><i class="num">2</i>상황을 알려 주세요</div>
             <div class="pending" id="pending">위에서 업무를 먼저 선택해 주세요.</div>
+
+            <!-- 부가가치세 신고대리 -->
+            <fieldset data-for="부가가치세 신고" disabled>
+              <div class="field"><span class="lbl">과세 유형</span>
+                <div class="chips">
+                  <label><input type="radio" name="과세 유형" value="일반과세자"><span>일반과세자</span></label>
+                  <label><input type="radio" name="과세 유형" value="간이과세자"><span>간이과세자</span></label>
+                  <label><input type="radio" name="과세 유형" value="법인사업자"><span>법인사업자</span></label>
+                  <label><input type="radio" name="과세 유형" value="잘 모르겠음"><span>잘 모르겠음</span></label>
+                </div></div>
+              <div class="row">
+                <div class="field"><label for="v1">상호</label><input id="v1" type="text" name="상호" placeholder="예: ○○상사"></div>
+                <div class="field"><label for="v2">업종</label><input id="v2" type="text" name="업종" placeholder="예: 음식점, 온라인 쇼핑몰"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="v3">이번 신고기간 매출</label>
+                  <select id="v3" name="신고기간 매출"><option value="">선택해 주세요</option><option>매출 없음</option><option>3천만 원 미만</option><option>3천만 ~ 1억 원</option><option>1억 ~ 5억 원</option><option>5억 원 이상</option><option>잘 모르겠음</option></select></div>
+                <div class="field"><label for="v4">지난번 신고는 어떻게 하셨나요?</label>
+                  <select id="v4" name="지난 신고 방법"><option value="">선택해 주세요</option><option>이번이 첫 신고</option><option>홈택스로 직접 신고</option><option>다른 세무사에게 의뢰</option><option>신고하지 못함</option></select></div>
+              </div>
+              <div class="field"><span class="lbl">매출 종류<span class="opt">여러 개 선택 가능</span></span>
+                <div class="chips">
+                  <label><input type="checkbox" name="매출 종류" value="세금계산서"><span>세금계산서</span></label>
+                  <label><input type="checkbox" name="매출 종류" value="카드·현금영수증"><span>카드·현금영수증</span></label>
+                  <label><input type="checkbox" name="매출 종류" value="배달앱·온라인몰"><span>배달앱·온라인몰</span></label>
+                  <label><input type="checkbox" name="매출 종류" value="현금·계좌이체"><span>현금·계좌이체</span></label>
+                  <label><input type="checkbox" name="매출 종류" value="수출·해외 매출"><span>수출·해외 매출</span></label>
+                </div></div>
+              <div class="field"><span class="lbl">인테리어·차량·기계 등 큰 지출이 있었나요?</span>
+                <div class="chips">
+                  <label><input type="radio" name="큰 지출" value="있음"><span>있음</span></label>
+                  <label><input type="radio" name="큰 지출" value="없음"><span>없음</span></label>
+                </div></div>
+            </fieldset>
+
+            <!-- 종합소득세 신고대리 -->
+            <fieldset data-for="종합소득세 신고" disabled>
+              <div class="field"><span class="lbl">지난해 있었던 소득<span class="opt">여러 개 선택 가능</span></span>
+                <div class="chips">
+                  <label><input type="checkbox" name="소득 종류" value="사업소득"><span>사업소득</span></label>
+                  <label><input type="checkbox" name="소득 종류" value="프리랜서(3.3%)"><span>프리랜서(3.3%)</span></label>
+                  <label><input type="checkbox" name="소득 종류" value="근로소득"><span>근로소득</span></label>
+                  <label><input type="checkbox" name="소득 종류" value="주택·상가 임대"><span>주택·상가 임대</span></label>
+                  <label><input type="checkbox" name="소득 종류" value="이자·배당"><span>이자·배당</span></label>
+                  <label><input type="checkbox" name="소득 종류" value="연금·기타"><span>연금·기타</span></label>
+                </div></div>
+              <div class="row">
+                <div class="field"><label for="n1">업종 또는 하는 일</label><input id="n1" type="text" name="업종 또는 하는 일" placeholder="예: 음식점, 유튜버, 강사"></div>
+                <div class="field"><label for="n2">지난해 수입금액 (매출)</label>
+                  <select id="n2" name="지난해 수입금액"><option value="">선택해 주세요</option><option>2천4백만 원 미만</option><option>2천4백만 ~ 7천5백만 원</option><option>7천5백만 ~ 1억 5천만 원</option><option>1억 5천만 ~ 5억 원</option><option>5억 원 이상</option><option>잘 모르겠음</option></select></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="n3">국세청 안내문에 적힌 유형</label>
+                  <select id="n3" name="신고 안내문 유형"><option value="">선택해 주세요</option><option>모두채움</option><option>단순경비율</option><option>기준경비율</option><option>간편장부대상자</option><option>복식부기의무자</option><option>성실신고확인대상</option><option>안내문을 못 받음</option><option>잘 모르겠음</option></select></div>
+                <div class="field"><label for="n4">장부를 작성해 두셨나요?</label>
+                  <select id="n4" name="장부 작성 여부"><option value="">선택해 주세요</option><option>작성함</option><option>작성하지 않음</option><option>일부 자료만 있음</option><option>잘 모르겠음</option></select></div>
+              </div>
+            </fieldset>
 
             <!-- 기장 -->
             <fieldset data-for="기장" disabled>
@@ -792,14 +908,38 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
     if(done.classList.contains('on')) reset();
   }));
 
+  /* ---- 신고 시즌 코너 ---- */
+  const kstToday = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
+  const wantSeason = new URLSearchParams(location.search).get('season');
+  const season = CONFIG.seasons.find(s => s.id === wantSeason)
+              || CONFIG.seasons.find(s => s.from <= kstToday && kstToday <= s.to);
+  const openType = id => { $(`[data-type="${id}"]`, form).hidden = false; };
+  if(season){
+    const box = $(`[data-season="${season.id}"]`), utc = v => new Date(v + 'T00:00:00Z');
+    const day = v => { const d = utc(v); return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]})`; };
+    const close = season.close || season.to, left = Math.round((utc(close) - utc(kstToday)) / 86400000);
+    const closed = left < 0 && !wantSeason, due = $('[data-due]', box), fine = $('.fine', box);
+    due.textContent = closed ? '온라인 접수가 마감되었습니다'
+      : `접수 마감 ${day(close)}` + (left > 0 ? ` · ${left}일 남음` : left === 0 ? ' · 오늘 마감' : '');
+    fine.textContent = `신고·납부기한은 ${day(season.to)}입니다. `
+      + (closed ? '아직 신고하지 못하셨다면 전화로 문의해 주세요.'
+        : left >= 0 && left <= 5 ? '마감이 가까우니 전화로 연락 주시면 더 빠릅니다.' : fine.textContent);
+    if(closed) $('[data-pick]', box).hidden = true;
+    box.hidden = false; if(!closed) openType(season.id);
+  }
+
   /* ---- 블로그 등 외부 링크에서 업무를 지정해 들어온 경우 ----
      index.html?type=inherit 처럼 주소 뒤에 붙이면 해당 업무가 선택된 채로 양식이 열립니다.
-     bookkeeping(기장) / inherit(상속세) / gift(증여세) / transfer(양도소득세) */
-  const ALIAS = {bookkeeping:'기장', inherit:'상속세', gift:'증여세', transfer:'양도소득세',
+     bookkeeping(기장) / inherit(상속세) / gift(증여세) / transfer(양도소득세)
+     vat(부가가치세 신고대리) / income(종합소득세 신고대리) */
+  const ALIAS = {vat:'부가가치세 신고', income:'종합소득세 신고', '부가세':'부가가치세 신고', '종소세':'종합소득세 신고',
+                 bookkeeping:'기장', inherit:'상속세', gift:'증여세', transfer:'양도소득세',
                  '기장':'기장', '상속':'상속세', '상속세':'상속세', '증여':'증여세', '증여세':'증여세',
                  '양도':'양도소득세', '양도세':'양도소득세', '양도소득세':'양도소득세'};
   const preset = ALIAS[(new URLSearchParams(location.search).get('type') || '').trim().toLowerCase()];
   if(preset){
+    if(preset === '부가가치세 신고') openType('vat');
+    if(preset === '종합소득세 신고') openType('income');
     $(`input[name="업무"][value="${preset}"]`, form).checked = true;
     showType(preset);
     window.addEventListener('load', () => form.scrollIntoView({behavior:'instant'}));
