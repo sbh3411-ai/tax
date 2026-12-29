@@ -85,6 +85,10 @@ header{background:rgba(247,244,237,.94);border-bottom:1px solid var(--line);posi
 .q .kicker{font-size:13px;font-weight:700;color:var(--amber);background:var(--amber-soft);display:inline-block;padding:3px 10px;border-radius:99px}
 .q h2{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:10px 0 6px}
 .q .desc{color:var(--ink-2);font-size:15px}
+.q h2 em{font-style:normal;color:var(--green);box-shadow:inset 0 -.36em 0 #f6dca3}
+.lab{margin-top:16px;font-size:14.5px;color:var(--ink-2)}
+.lab b{color:var(--green)}
+.lab + .money{margin-top:6px}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt{display:block;width:100%;text-align:left;background:#fdfcf9;border:1.5px solid var(--line);border-radius:12px;padding:15px 16px;font-weight:700;font-size:16.5px}
@@ -355,33 +359,33 @@ function build(){
   ];
   if(!ind || !A.type) return s;
   const inc = '부가세가 포함된 금액으로 적어 주세요.';
-  s.push({k:'sCard', t:'money', kick:'매출 1', h:`${P} 카드·현금영수증 매출은 얼마인가요?`, d:inc + (ind === 'retail' ? ' 오픈마켓·스마트스토어에서 카드로 결제된 매출도 여기에 넣습니다.' : ind === 'food' ? ' 배달앱에서 카드로 결제된 매출도 여기에 넣습니다.' : ''),
+  s.push({k:'sCard', t:'money', kick:'매출 1 · 카드·현금영수증', h:`${P} <em>카드·현금영수증 매출</em>은 얼마인가요?`, d:inc + (ind === 'retail' ? ' 오픈마켓·스마트스토어에서 카드로 결제된 매출도 여기에 넣습니다.' : ind === 'food' ? ' 배달앱에서 카드로 결제된 매출도 여기에 넣습니다.' : ''),
           tip:'홈택스 <b>신용카드 매출자료 조회</b>와 <b>현금영수증 매출내역</b>에서 확인할 수 있습니다.'});
-  s.push({k:'sTi', t:'money', kick:'매출 2', h:`${P} 세금계산서를 발급한 매출은 얼마인가요?`, d:inc + (ind === 'rent' ? ' 임차인에게 세금계산서를 끊어 준 월세가 여기에 들어갑니다.' : ' 없으면 "없음"을 눌러 주세요.'),
+  s.push({k:'sTi', t:'money', kick:'매출 2 · 세금계산서', h:`${P} <em>세금계산서를 발급한 매출</em>은 얼마인가요?`, d:inc + (ind === 'rent' ? ' 임차인에게 세금계산서를 끊어 준 월세가 여기에 들어갑니다.' : ' 없으면 "없음"을 눌러 주세요.'),
           tip:'세금계산서 매출은 국세청에 이미 전송되어 있어, <b>빠뜨리면 바로 드러나는 매출</b>입니다.'});
-  s.push({k:'sCash', t:'money', kick:'매출 3', h:'그 밖의 현금·계좌이체 매출은 얼마인가요?', d:inc + ' 영수증 없이 받은 현금이나 통장으로 받은 돈입니다.',
+  s.push({k:'sCash', t:'money', kick:'매출 3 · 현금·계좌이체', h:'그 밖의 <em>현금·계좌이체 매출</em>은 얼마인가요?', d:inc + ' 영수증 없이 받은 현금이나 통장으로 받은 돈입니다.',
           tip:'<b>가장 자주 빠지는 칸</b>입니다. 통장 입금 내역과 맞지 않으면 나중에 소명 요청을 받을 수 있습니다.'});
-  if(ind === 'rent') s.push({k:'deposit', t:'money', kick:'보증금', h:'임차인에게 받아 둔 보증금 합계는 얼마인가요?', d:'상가·사무실 보증금만 적어 주세요. 주택 보증금은 넣지 않습니다.',
+  if(ind === 'rent') s.push({k:'deposit', t:'money', kick:'보증금', h:'임차인에게 받아 둔 <em>보증금 합계</em>는 얼마인가요?', d:'상가·사무실 보증금만 적어 주세요. 주택 보증금은 넣지 않습니다.',
           tip:`보증금에도 부가세가 붙습니다. 보증금에 연 ${(C.depositRate*100).toFixed(1)}% 이자를 받은 것으로 보는 <b>간주임대료</b>입니다.`});
   s.push({t:'quiz', kick:'OX 퀴즈 1', h:'매출이 0원이면 부가세 신고를 안 해도 된다?', ans:'X', link: simple ? 'simple' : 'first',
           ex:'매출이 없어도 신고는 해야 합니다. 이른바 "무실적 신고"입니다. 매입이 있었다면 신고해야 환급도 받을 수 있습니다.'});
   if(simple){
-    s.push({k:'bAll', t:'money', kick:'매입', h:'1년 동안 세금계산서나 사업용 카드로 산 금액은 얼마인가요?', d:inc + ' 재료비, 임차료, 비품 등을 모두 더한 금액입니다.',
+    s.push({k:'bAll', t:'money', kick:'매입 · 세금계산서와 카드', h:'1년 동안 <em>세금계산서나 사업용 카드로 산 금액</em>은 얼마인가요?', d:inc + ' 재료비, 임차료, 비품 등을 모두 더한 금액입니다.',
           tip:'간이과세자는 매입액의 <b>0.5%</b>만 공제됩니다. 일반과세자와 계산 방식이 다릅니다.'});
     s.push({t:'quiz', kick:'OX 퀴즈 2', h:'간이과세자는 세금계산서를 받아 둘 필요가 없다?', ans:'X',
           ex:'받아 둔 세금계산서·카드 매입액의 0.5%를 세금에서 빼 줍니다. 종합소득세 신고 때 경비를 인정받는 증빙이기도 합니다.'});
   } else {
-    s.push({k:'bTi', t:'money', kick:'매입 1', h:'세금계산서를 받고 산 금액은 얼마인가요?', d:inc + ' 재료비, 임차료, 광고비 등입니다. 인테리어·기계 같은 큰 지출은 다음 질문에서 따로 적습니다.',
+    s.push({k:'bTi', t:'money', kick:'매입 1 · 세금계산서', h:'<em>세금계산서를 받고 산 금액</em>은 얼마인가요?', d:inc + ' 재료비, 임차료, 광고비 등입니다. 인테리어·기계 같은 큰 지출은 다음 질문에서 따로 적습니다.',
           tip:'홈택스 <b>전자세금계산서 매입 목록</b>에서 합계를 볼 수 있습니다.'});
-    s.push({k:'bFixed', t:'money', kick:'매입 2', h:'인테리어·기계·차량처럼 큰돈이 든 매입이 있었나요?', d:inc + ' 세금계산서를 받은 것만 적습니다. 없으면 "없음"을 눌러 주세요.',
+    s.push({k:'bFixed', t:'money', kick:'매입 2 · 큰 지출', h:'<em>인테리어·기계·차량</em>처럼 큰돈이 든 매입이 있었나요?', d:inc + ' 세금계산서를 받은 것만 적습니다. 없으면 "없음"을 눌러 주세요.',
           tip:'이런 지출은 <b>고정자산 매입</b> 칸에 따로 적습니다. 금액이 크면 환급이 나올 수 있고, 세무서가 내용을 확인하는 경우가 많습니다.'});
-    s.push({k:'bCard', t:'money', kick:'매입 3', h:'사업용 카드·현금영수증으로 산 금액은 얼마인가요?', d:inc + ' 사업에 쓴 것만 적어 주세요.',
+    s.push({k:'bCard', t:'money', kick:'매입 3 · 카드·현금영수증', h:'<em>사업용 카드·현금영수증으로 산 금액</em>은 얼마인가요?', d:inc + ' 사업에 쓴 것만 적어 주세요.',
           tip:'카드로 샀다고 모두 공제되지는 않습니다. <b>간이과세자·면세사업자에게서 산 것</b>은 빼야 합니다.'});
     s.push({t:'quiz', kick:'OX 퀴즈 2', h:'사장님 승용차 주유비도 부가세를 공제받을 수 있다?', ans:'X', link:'car',
           ex:'일반 승용차의 구입비·주유비·수리비는 공제되지 않습니다. 경차, 9인승 이상 승합차, 화물차는 공제됩니다.'});
-    s.push({k:'bNo', t:'money', small:1, kick:'공제 안 되는 매입', h:'방금 적은 매입 중 승용차 비용이나 접대비는 얼마인가요?', d:inc + ' 승용차 주유·수리비, 거래처 접대 식사비·선물비 등입니다.',
+    s.push({k:'bNo', t:'money', small:1, kick:'공제 안 되는 매입', h:'방금 적은 매입 중 <em>승용차 비용이나 접대비</em>는 얼마인가요?', d:inc + ' 승용차 주유·수리비, 거래처 접대 식사비·선물비 등입니다.',
           tip:'이 금액은 <b>공제받지 못할 매입세액</b> 칸으로 갑니다. 그대로 공제받으면 나중에 가산세와 함께 추징됩니다.'});
-    if(ind === 'food') s.push({k:'bFarm', t:'money', kick:'의제매입', h:'쌀·채소·고기·생선처럼 면세로 산 식재료는 얼마인가요?', d:'계산서나 카드 영수증을 받은 금액만 적어 주세요.',
+    if(ind === 'food') s.push({k:'bFarm', t:'money', kick:'의제매입', h:'쌀·채소·고기·생선처럼 <em>면세로 산 식재료</em>는 얼마인가요?', d:'계산서나 카드 영수증을 받은 금액만 적어 주세요.',
           tip:'부가세 없이 산 식재료도 세금을 낸 것으로 보고 빼 주는 <b>의제매입세액공제</b>입니다. 매출에 따라 한도가 있습니다.'});
   }
   const q3 = {
@@ -393,7 +397,7 @@ function build(){
   s.push({t:'quiz', kick:'OX 퀴즈 3', h:q3[0], ans:q3[1], ex:q3[2]});
   s.push({t:'check', kick:'자가 점검', h:'평소에 이렇게 하고 계신가요?', d:'절세 등급에 반영됩니다.', items:[
     ['ckCard','사업용 신용카드를 홈택스에 등록해 두었다'],['ckDoc','세금계산서·계산서를 빠짐없이 받고 있다']]});
-  s.push({k:'pre', t:'money', small:1, kick:'마지막', h: simple ? '7월에 세무서 고지서로 낸 부가세가 있나요?' : '10월에 세무서 고지서로 낸 부가세가 있나요?', d:'미리 낸 세금(예정' + (simple ? '부과' : '고지') + ')은 이번 신고에서 빼 줍니다. 없거나 기억나지 않으면 "없음"을 눌러 주세요.',
+  s.push({k:'pre', t:'money', small:1, kick:'마지막', h: simple ? '7월에 <em>세무서 고지서로 낸 부가세</em>가 있나요?' : '10월에 <em>세무서 고지서로 낸 부가세</em>가 있나요?', d:'미리 낸 세금(예정' + (simple ? '부과' : '고지') + ')은 이번 신고에서 빼 줍니다. 없거나 기억나지 않으면 "없음"을 눌러 주세요.',
           tip:'이 금액을 빼지 않고 신고하면 <b>세금을 두 번 내게 됩니다.</b>'});
   return s;
 }
@@ -409,6 +413,8 @@ function show(){
     h += `<div class="opts${st.two ? ' two' : ''}">` + st.opts.map((o, i) => `<button class="opt${A[st.k] === o[0] && A['_' + st.k] === i ? ' on' : ''}" data-v="${o[0]}" data-i="${i}">${o[1]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('') + '</div>';
   } else if(st.t === 'money'){
     const bands = st.small ? SMALL : BANDS, cur = st.k in A ? A[st.k] : '';
+    const key = (st.h.match(/<em>(.*?)<\/em>/) || [])[1];
+    if(key) h += `<div class="lab">입력할 금액 → <b>${key}</b></div>`;
     h += `<div class="money"><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${cur === '' ? '' : cur.toLocaleString('ko-KR')}"><span>만원</span></div><div class="read" id="read"></div>
       <p class="chips-t">정확히 모르면 구간을 골라 주세요</p><div class="chips">${bands.map(b => `<button class="chip" data-m="${b[1]}">${b[0]}</button>`).join('')}</div>`;
   } else if(st.t === 'quiz'){
