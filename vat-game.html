@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가세 신고서 채우기 게임 | 신보현세무회계사무소</title>
+<meta name="description" content="매출과 매입을 하나씩 넣으면 부가가치세 신고서 칸이 채워집니다. 3분 만에 예상 부가세와 절세 등급을 확인해 보세요. 인천 청라·루원시티 신보현세무회계사무소.">
+<link rel="canonical" href="https://sbhtax.co.kr/vat-game.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="신보현세무회계사무소">
+<meta property="og:title" content="부가세 신고서 채우기 게임: 내 예상 부가세는?">
+<meta property="og:description" content="매출과 매입을 하나씩 넣으면 신고서 칸이 채워집니다. 3분이면 끝나요.">
+<meta property="og:url" content="https://sbhtax.co.kr/vat-game.html">
+<meta property="og:image" content="https://sbhtax.co.kr/banner.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+/* ============================================================
+   ★ 설정: 이 부분만 고치면 됩니다.
+   ============================================================ */
+const CONFIG = {
+  phone:    "032-341-3414",
+  endpoint: "https://formspree.io/f/mzerrpwj",   // 연락처를 받을 주소 (홈페이지 접수와 같은 곳)
+  homeUrl:  "https://sbhtax.co.kr/",
+  shareUrl: "https://sbhtax.co.kr/vat-game.html",
+
+  /* 계산 기준 (2026년 제2기 확정신고). 법이 바뀌면 여기 숫자를 고칩니다. */
+  period:   {label:"2026년 7월 ~ 12월", days:184, yearDays:365, due:"2027년 1월 25일"},
+  depositRate: 0.031,          // 간주임대료 이자율 (부가가치세법 시행규칙 제47조)
+  cardCredit: {rate:0.013, cap:10000000},        // 신용카드매출전표 등 발행세액공제 (법 제46조)
+  simpleRates: {food:0.15, retail:0.15, service:0.30, rent:0.40},   // 간이과세 업종별 부가가치율 (시행령 제111조)
+  simpleExempt: 48000000,      // 간이과세자 납부의무 면제 기준 (법 제69조)
+  simpleBuyRate: 0.005         // 간이과세자 매입 세금계산서 등 수취공제 (법 제63조)
+};
+const LOGO = "data:image/png;base64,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";
+</script>
+<style>
+:root{--ink:#16261f;--ink-2:#44554d;--ink-3:#7b8982;--green:#274e79;--green-2:#34679d;--green-soft:#e7eef6;--paper:#f7f4ed;--card:#fff;--line:#e2ddd0;--amber:#c98a1b;--amber-soft:#fbf1dc;--red:#b93a2b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{background:rgba(247,244,237,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand img{height:38px;border-radius:15%/10%}
+.brand b{display:block;font-size:18px;line-height:1.1;color:#1d2b3f}
+.brand small{font-size:11px;font-weight:700;color:#1d2b3f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:14px 20px;font-weight:700;font-size:16px;background:var(--green);color:#fff}
+.btn:hover{background:var(--green-2)}
+.btn.ghost{background:transparent;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.btn.sm{padding:9px 14px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:wait}
+
+/* intro */
+#intro{padding:44px 0 56px;text-align:center}
+#intro .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--green-2)}
+#intro h1{font-size:clamp(28px,6.4vw,44px);line-height:1.25;letter-spacing:-.03em;margin:12px 0 14px}
+#intro h1 em{font-style:normal;color:var(--green);box-shadow:inset 0 -.38em 0 var(--amber-soft)}
+#intro p{color:var(--ink-2);font-size:17px;max-width:520px;margin:0 auto}
+.demo{max-width:420px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;font-size:14.5px}
+.demo div{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line)}
+.demo div:first-child{border-top:0;background:var(--green);color:#fff;font-weight:700}
+.demo b{color:var(--green)}
+.demo .hid{color:var(--ink-3)}
+#intro .btn{margin-top:26px;padding:17px 34px;font-size:18px}
+#intro .fine{font-size:13.5px;color:var(--ink-3);margin-top:14px}
+
+/* play */
+#play{padding:18px 0 60px}
+.bar{height:8px;border-radius:99px;background:#e6e1d3;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .35s}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13.5px;color:var(--ink-3);font-weight:600}
+.bar-row .bar{flex:1}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;box-shadow:0 20px 50px -34px rgba(39,78,121,.4)}
+.q .kicker{font-size:13px;font-weight:700;color:var(--amber);background:var(--amber-soft);display:inline-block;padding:3px 10px;border-radius:99px}
+.q h2{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:10px 0 6px}
+.q .desc{color:var(--ink-2);font-size:15px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:block;width:100%;text-align:left;background:#fdfcf9;border:1.5px solid var(--line);border-radius:12px;padding:15px 16px;font-weight:700;font-size:16.5px}
+.opt small{display:block;font-weight:500;font-size:13.5px;color:var(--ink-3);margin-top:2px}
+.opt:hover,.opt.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.ox{grid-template-columns:1fr 1fr}
+.ox .opt{text-align:center;font-size:30px;padding:18px 0}
+.money{display:flex;align-items:center;gap:8px;margin-top:16px}
+.money input{flex:1;min-width:0;font:inherit;font-size:24px;font-weight:700;text-align:right;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fdfcf9;color:var(--ink)}
+.money input:focus{outline:0;border-color:var(--green-2);box-shadow:0 0 0 3px rgba(52,103,157,.14)}
+.money span{font-size:18px;font-weight:700}
+.read{min-height:22px;font-size:14.5px;color:var(--green-2);font-weight:600;text-align:right;margin-top:4px}
+.chips-t{font-size:13.5px;color:var(--ink-3);margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.chip{background:#fdfcf9;border:1.5px solid var(--line);border-radius:99px;padding:8px 13px;font-size:14px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.tip{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--green-soft);font-size:14.5px;color:#1f3f63}
+.tip b{color:var(--green)}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts .btn{flex:1}
+.acts .back{flex:0 0 auto;background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1.5px var(--line)}
+.verdict{margin-top:16px;padding:14px;border-radius:12px;font-size:15px}
+.verdict.ok{background:#e6f3ea;color:#1e5a34}
+.verdict.no{background:#fbe6e2;color:#7d251a}
+.verdict b{display:block;font-size:17px;margin-bottom:2px}
+.verdict small{display:block;font-size:11px;line-height:1.4;opacity:.7;margin-top:8px}
+.toast{margin-top:14px;padding:11px 14px;border-radius:12px;background:var(--amber-soft);font-size:14.5px;color:#6d4706;animation:pop .45s}
+.toast b{color:#8a5a07}
+.toast .line{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:9px 12px;background:#fff;border:1.5px solid #1d2b3f;border-radius:6px;font-weight:700;color:var(--ink)}
+.toast .line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.grp{margin-top:16px}
+.grp .lbl{font-weight:700;font-size:15.5px}
+
+/* sheet */
+.sheet{background:var(--card);border:1.5px solid #1d2b3f;border-radius:6px;overflow:hidden;font-size:14px}
+.sheet .head{background:#1d2b3f;color:#fff;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sheet .head small{font-weight:500;font-size:12px;color:#c9d6e6}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th,.sheet td{border-top:1px solid #cfd4dc;padding:8px 10px;vertical-align:middle}
+.sheet .sec td{background:#eef1f5;font-weight:700;font-size:12.5px;color:#3a4a5f;letter-spacing:.04em}
+.sheet .no{width:38px;text-align:center;color:var(--ink-3);font-size:12.5px;border-right:1px solid #cfd4dc}
+.sheet .nm{color:var(--ink-2)}
+.sheet .nm small{display:block;font-size:12px;color:var(--ink-3)}
+.sheet .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;width:42%}
+.sheet .amt.empty{color:#c5c9cf;font-weight:400}
+.sheet tr.sum td{background:#f6f8fb;font-weight:700}
+.sheet tr.final td{background:var(--amber-soft);font-weight:800;font-size:15.5px}
+.sheet tr.final .amt{color:#8a5a07}
+.sheet tr.pop td{animation:flash 1.1s}
+.sheet tr.pop .amt{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes flash{0%,60%{background:#fff3cf}100%{background:transparent}}
+
+/* result */
+#result{padding:22px 0 70px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 18px;margin-bottom:16px}
+.res h2{font-size:22px;letter-spacing:-.02em}
+.grade{display:flex;align-items:center;gap:16px;margin-top:14px}
+.grade .score{flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6e1d3 0);display:grid;place-items:center}
+.grade .score i{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:24px;color:var(--green)}
+.grade b{display:block;font-size:24px;letter-spacing:-.02em}
+.grade span{font-size:14.5px;color:var(--ink-2)}
+.range{margin-top:18px;padding:18px;border-radius:14px;background:var(--green);color:#fff;text-align:center}
+.range small{display:block;font-size:14px;color:#c9d9ea}
+.range b{display:block;font-size:clamp(24px,6.6vw,34px);letter-spacing:-.02em;margin-top:2px}
+.range.exact{background:#1d2b3f}
+.lock h3{font-size:19px;letter-spacing:-.02em}
+.lock ul{margin:10px 0 0 18px;color:var(--ink-2);font-size:15px}
+.lock input[type=tel]{width:100%;font:inherit;font-size:19px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fdfcf9;margin-top:14px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px;cursor:pointer}
+.ck input{width:19px;height:19px;margin-top:2px;accent-color:var(--green);flex:none}
+.ck small{display:block;color:var(--ink-3);font-size:13px}
+.lock .btn{width:100%;margin-top:16px}
+.err{color:var(--red);font-size:14.5px;margin-top:10px}
+.miss{list-style:none;margin-top:12px}
+.miss li{padding:13px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.miss li:first-child{border-top:0}
+.miss b{display:block;color:var(--ink);font-size:16px}
+.cta{display:grid;gap:10px;margin-top:16px}
+.note{font-size:13px;color:var(--ink-3);margin-top:14px}
+.share{display:flex;gap:10px;margin-top:16px}
+.share .btn{flex:1}
+footer{padding:0 0 40px;text-align:center;font-size:13px;color:var(--ink-3)}
+
+@media(min-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+  .q{padding:30px 28px;position:sticky;top:78px}
+  .q h2{font-size:25px}
+  #result .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .res{padding:30px 28px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" data-home><img data-logo alt=""><span><b>신보현</b><small>세무회계사무소</small></span></a>
+    <a class="btn sm ghost" data-home>홈페이지</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="intro">
+    <span class="eyebrow">부가세 신고서 채우기 게임</span>
+    <h1>질문에 답하면<br><em>신고서 칸이 채워집니다</em></h1>
+    <p>매출과 매입을 하나씩 넣어 보세요. 3분이면 예상 부가세와 내 절세 등급이 나옵니다.</p>
+    <div class="demo" aria-hidden="true">
+      <div><span>부가가치세 신고서</span><span>사장님 것</span></div>
+      <div><span>(3) 신용카드·현금영수증 매출</span><b>150,000,000</b></div>
+      <div><span>(43) 의제매입세액</span><b>4,954,128</b></div>
+      <div><span>(27) 납부할 세액</span><span class="hid">? ? ?</span></div>
+    </div>
+    <button class="btn" id="startBtn">내 신고서 채워 보기</button>
+    <p class="fine">회원가입 없이 바로 시작합니다. 정확한 숫자를 몰라도 구간만 골라도 됩니다.</p>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar-row"><span id="stepNo"></span><div class="bar"><i id="barFill"></i></div></div>
+    <div class="grid">
+      <div class="q" id="qBox"></div>
+      <div class="sheet" id="sheet"></div>
+    </div>
+  </section>
+
+  <section id="result" hidden></section>
+</main>
+
+<footer><div class="wrap">참고용 모의 계산입니다. 실제 세액은 증빙과 개별 사정에 따라 달라집니다.<br>© 신보현세무회계사무소</div></footer>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+document.querySelectorAll('img[data-logo]').forEach(i => i.src = LOGO);
+document.querySelectorAll('[data-home]').forEach(a => a.href = CONFIG.homeUrl);
+
+const C = CONFIG, MAN = 10000;
+const A = {};                 // 답변
+let steps = [], idx = 0, lastShown = {};
+
+/* ---------- 표시용 ---------- */
+const won = n => Math.round(n).toLocaleString('ko-KR');
+function manText(m){          // 만원 단위 숫자를 읽기 쉬운 말로
+  if(!m) return '0원';
+  const eok = Math.floor(m / 10000), rest = m % 10000;
+  return (eok ? eok + '억 ' : '') + (rest ? rest.toLocaleString('ko-KR') + '만' : '') + '원';
+}
+const BANDS = [['없음',0],['1천만 원 미만',500],['1천만 ~ 3천만',2000],['3천만 ~ 5천만',4000],['5천만 ~ 1억',7500],['1억 ~ 2억',15000],['2억 ~ 5억',35000],['5억 이상',60000]];
+const SMALL = [['없음',0],['100만 원 미만',50],['100만 ~ 300만',200],['300만 ~ 500만',400],['500만 ~ 1천만',750],['1천만 ~ 3천만',2000],['3천만 이상',4000]];
+
+/* ---------- 계산 ---------- */
+const v = k => (A[k] || 0) * MAN;                 // 원 단위 (부가세 포함 금액)
+const sup = x => Math.round(x * 100 / 110);       // 공급가액
+const tax = x => Math.round(x * 10 / 110);        // 세액
+const INDNAME = {food:'음식점·카페', retail:'도소매·온라인 쇼핑몰', service:'서비스·프리랜서', rent:'부동산 임대'};
+
+function calc(){
+  const ind = A.ind, o = {};
+  if(A.type === 'simple'){
+    o.deemed = ind === 'rent' ? Math.floor(v('deposit') * C.depositRate) : 0;
+    o.base = v('sCard') + v('sTi') + v('sCash') + o.deemed;          // 공급대가
+    o.rate = C.simpleRates[ind] || 0.30;
+    o.pay = Math.round(o.base * o.rate * 0.1);
+    o.buyCr = Math.round(v('bAll') * C.simpleBuyRate);
+    o.cardCr = Math.min(Math.round(v('sCard') * C.cardCredit.rate), C.cardCredit.cap);
+    const room = Math.max(o.pay, 0);                                  // 공제 합계는 납부세액까지만
+    if(o.buyCr + o.cardCr > room){ o.buyCr = Math.min(o.buyCr, room); o.cardCr = Math.min(o.cardCr, room - o.buyCr); }
+    o.exempt = o.base < C.simpleExempt;
+    o.pre = v('pre');
+    o.final = o.exempt ? (o.pre ? -o.pre : 0) : o.pay - o.buyCr - o.cardCr - o.pre;
+    return o;
+  }
+  o.r1 = sup(v('sTi')); o.r3 = sup(v('sCard'));
+  o.deemed = ind === 'rent' ? Math.floor(v('deposit') * C.period.days / C.period.yearDays * C.depositRate) : 0;
+  o.r4 = sup(v('sCash')) + o.deemed;
+  o.base = o.r1 + o.r3 + o.r4;                                        // 과세표준
+  o.out = Math.round(o.base * 0.1);
+  o.in10 = tax(v('bTi')); o.in11 = tax(v('bFixed')); o.in41 = tax(v('bCard'));
+  o.farmRate = 0; o.farmCap = 0; o.farm = 0;
+  if(ind === 'food'){
+    o.farmRate = o.base <= 2e8 ? 9/109 : 8/108;                       // 법 제42조
+    o.farmCapPct = o.base <= 1e8 ? 75 : o.base <= 2e8 ? 70 : 60;      // 시행령 제84조
+    o.farmCap = Math.floor(o.base * o.farmCapPct / 100);
+    o.farmUsed = Math.min(v('bFarm'), o.farmCap);
+    o.farm = Math.floor(o.farmUsed * o.farmRate);
+  }
+  o.in16 = Math.min(tax(v('bNo')), o.in10 + o.in11 + o.in41);
+  o.inTotal = o.in10 + o.in11 + o.in41 + o.farm - o.in16;
+  o.pay = o.out - o.inTotal;
+  o.cardOk = ind !== 'rent';
+  o.cardCr = o.cardOk && o.pay > 0 ? Math.min(Math.round(v('sCard') * C.cardCredit.rate), C.cardCredit.cap, o.pay) : 0;
+  o.pre = v('pre');
+  o.final = o.pay - o.cardCr - o.pre;
+  return o;
+}
+
+/* ---------- 신고서 표 ---------- */
+const has = (...ks) => ks.every(k => k in A);
+function rows(){
+  const o = calc(), food = A.ind === 'food', rent = A.ind === 'rent';
+  if(A.type === 'simple') return {title:'간이과세자 부가가치세 신고서', sub:'2026년 1월 ~ 12월', rows:[
+    {sec:'과세표준 및 매출세액'},
+    {no:'①', nm:'과세표준 (공급대가)', sm: rent ? '간주임대료 포함' : '1년 매출 합계, 부가세 포함', val:o.base, on:has('sCard','sTi','sCash') && (!rent || has('deposit'))},
+    {no:'②', nm:'업종 부가가치율', txt:Math.round(o.rate*100) + '%', on:has('ind')},
+    {no:'③', nm:'납부세액', sm:'① × ② × 10%', val:o.pay, on:has('sCard','sTi','sCash') && (!rent || has('deposit')), sum:1},
+    {sec:'공제세액'},
+    {no:'④', nm:'매입 세금계산서 등 수취공제', sm:'매입액 × 0.5%', val:o.buyCr, on:has('bAll')},
+    {no:'⑤', nm:'신용카드매출전표 등 발행공제', sm:'카드·현금영수증 매출 × 1.3%', val:o.cardCr, on:has('sCard','sTi','sCash','bAll'), lk:1},
+    {no:'⑥', nm:'예정부과 세액', sm:'7월에 고지되어 낸 금액', val:o.pre, on:has('pre')},
+    {no:'⑦', nm:'차감 납부할 세액', fin:1, on:has('pre')}
+  ]};
+  return {title:'일반과세자 부가가치세 신고서', sub:C.period.label, rows:[
+    {sec:'과세표준 및 매출세액'},
+    {no:'(1)', nm:'세금계산서 발급분', val:o.r1, on:has('sTi')},
+    {no:'(3)', nm:'신용카드·현금영수증 발행분', val:o.r3, on:has('sCard')},
+    {no:'(4)', nm:'기타 (정규영수증 외 매출분)', sm: rent ? '간주임대료 포함' : '', val:o.r4, on:has('sCash') && (!rent || has('deposit'))},
+    {no:'(9)', nm:'매출세액 합계 ㉮', val:o.out, on:has('sTi','sCard','sCash') && (!rent || has('deposit')), sum:1},
+    {sec:'매입세액'},
+    {no:'(10)', nm:'세금계산서 수취분: 일반매입', val:o.in10, on:has('bTi')},
+    {no:'(11)', nm:'세금계산서 수취분: 고정자산매입', val:o.in11, on:has('bFixed')},
+    {no:'(41)', nm:'신용카드매출전표 등 수령분', val:o.in41, on:has('bCard')},
+    food ? {no:'(43)', nm:'의제매입세액', sm:has('bFarm') ? '한도: 과세표준의 ' + o.farmCapPct + '% = ' + won(o.farmCap) : '면세 농축수산물 매입분', val:o.farm, on:has('bFarm')} : null,
+    {no:'(16)', nm:'공제받지 못할 매입세액', val:o.in16, on:has('bNo'), neg:1},
+    {no:'(17)', nm:'매입세액 차감 계 ㉯', val:o.inTotal, on:has('bTi','bFixed','bCard','bNo') && (!food || has('bFarm')), sum:1},
+    {sec:'납부세액과 공제'},
+    {no:'㉰', nm:'납부(환급)세액', sm:'㉮ - ㉯', val:o.pay, on:has('bNo') && (!food || has('bFarm')), sum:1, lk:1},
+    {no:'(19)', nm:'신용카드매출전표 등 발행공제', sm: o.cardOk ? '카드·현금영수증 매출 × 1.3%' : '부동산 임대업은 대상 아님', val:o.cardCr, on:has('bNo') && (!food || has('bFarm')), lk:1},
+    {no:'(21)', nm:'예정고지 세액', sm:'10월에 고지되어 낸 금액', val:o.pre, on:has('pre')},
+    {no:'(27)', nm:'차가감 납부할 세액', fin:1, on:has('pre')}
+  ].filter(Boolean)};
+}
+function drawSheet(final, open){
+  const s = rows(), popped = [];
+  let h = `<div class="head"><span>${s.title}</span><small>${s.sub}</small></div><table>`;
+  s.rows.forEach(r => {
+    if(r.sec){ h += `<tr class="sec"><td colspan="3">${r.sec}</td></tr>`; return; }
+    let txt = '', cls = 'amt';
+    if(!r.on){ txt = '· · ·'; cls += ' empty'; }
+    else if(r.fin) txt = final || '🔒 결과에서 공개';
+    else if(r.lk && !open) txt = '🔒';
+    else txt = r.txt || (r.neg && r.val ? '△ ' : '') + won(r.val);
+    const key = r.no, isNew = r.on && lastShown[key] !== txt;
+    if(isNew && !r.fin && !(r.lk && !open)) popped.push(r);
+    lastShown[key] = r.on ? txt : undefined;
+    h += `<tr class="${r.sum ? 'sum' : ''}${r.fin ? ' final' : ''}${isNew && !final ? ' pop' : ''}"><td class="no">${r.no}</td><td class="nm">${r.nm}${r.sm ? `<small>${r.sm}</small>` : ''}</td><td class="${cls}">${txt}</td></tr>`;
+  });
+  $('#sheet').innerHTML = h + '</table>';
+  return popped;
+}
+
+/* ---------- 질문 구성 ---------- */
+function build(){
+  const simple = A.type === 'simple', ind = A.ind, P = simple ? '2026년 1년 동안' : '2026년 7월부터 12월까지';
+  const s = [
+    {k:'type', t:'choice', kick:'시작', h:'사업자 유형을 골라 주세요', d:'사업자등록증 오른쪽 위에 적혀 있습니다.', opts:[
+      ['general','일반과세자','7월 ~ 12월분을 1월에 신고'],['simple','간이과세자','1년 치를 1월에 한 번 신고'],['general','잘 모르겠어요','일반과세자 기준으로 계산합니다']]},
+    {k:'ind', t:'choice', kick:'업종', h:'어떤 일을 하시나요?', d:'업종에 따라 채워지는 칸이 달라집니다.', two:1, opts:[
+      ['food','음식점·카페'],['retail','도소매·온라인 쇼핑몰'],['service','서비스·프리랜서'],['rent','부동산 임대']]}
+  ];
+  if(!ind || !A.type) return s;
+  const inc = '부가세가 포함된 금액으로 적어 주세요.';
+  s.push({k:'sCard', t:'money', kick:'매출 1', h:`${P} 카드·현금영수증 매출은 얼마인가요?`, d:inc + (ind === 'retail' ? ' 오픈마켓·스마트스토어에서 카드로 결제된 매출도 여기에 넣습니다.' : ind === 'food' ? ' 배달앱에서 카드로 결제된 매출도 여기에 넣습니다.' : ''),
+          tip:'홈택스 <b>신용카드 매출자료 조회</b>와 <b>현금영수증 매출내역</b>에서 확인할 수 있습니다.'});
+  s.push({k:'sTi', t:'money', kick:'매출 2', h:`${P} 세금계산서를 발급한 매출은 얼마인가요?`, d:inc + (ind === 'rent' ? ' 임차인에게 세금계산서를 끊어 준 월세가 여기에 들어갑니다.' : ' 없으면 "없음"을 눌러 주세요.'),
+          tip:'세금계산서 매출은 국세청에 이미 전송되어 있어, <b>빠뜨리면 바로 드러나는 매출</b>입니다.'});
+  s.push({k:'sCash', t:'money', kick:'매출 3', h:'그 밖의 현금·계좌이체 매출은 얼마인가요?', d:inc + ' 영수증 없이 받은 현금이나 통장으로 받은 돈입니다.',
+          tip:'<b>가장 자주 빠지는 칸</b>입니다. 통장 입금 내역과 맞지 않으면 나중에 소명 요청을 받을 수 있습니다.'});
+  if(ind === 'rent') s.push({k:'deposit', t:'money', kick:'보증금', h:'임차인에게 받아 둔 보증금 합계는 얼마인가요?', d:'상가·사무실 보증금만 적어 주세요. 주택 보증금은 넣지 않습니다.',
+          tip:`보증금에도 부가세가 붙습니다. 보증금에 연 ${(C.depositRate*100).toFixed(1)}% 이자를 받은 것으로 보는 <b>간주임대료</b>입니다.`});
+  s.push({t:'quiz', kick:'OX 퀴즈 1', h:'매출이 0원이면 부가세 신고를 안 해도 된다?', ans:'X',
+          ex:'매출이 없어도 신고는 해야 합니다. 이른바 "무실적 신고"입니다. 매입이 있었다면 신고해야 환급도 받을 수 있습니다.'});
+  if(simple){
+    s.push({k:'bAll', t:'money', kick:'매입', h:'1년 동안 세금계산서나 사업용 카드로 산 금액은 얼마인가요?', d:inc + ' 재료비, 임차료, 비품 등을 모두 더한 금액입니다.',
+          tip:'간이과세자는 매입액의 <b>0.5%</b>만 공제됩니다. 일반과세자와 계산 방식이 다릅니다.'});
+    s.push({t:'quiz', kick:'OX 퀴즈 2', h:'간이과세자는 세금계산서를 받아 둘 필요가 없다?', ans:'X',
+          ex:'받아 둔 세금계산서·카드 매입액의 0.5%를 세금에서 빼 줍니다. 종합소득세 신고 때 경비를 인정받는 증빙이기도 합니다.'});
+  } else {
+    s.push({k:'bTi', t:'money', kick:'매입 1', h:'세금계산서를 받고 산 금액은 얼마인가요?', d:inc + ' 재료비, 임차료, 광고비 등입니다. 인테리어·기계 같은 큰 지출은 다음 질문에서 따로 적습니다.',
+          tip:'홈택스 <b>전자세금계산서 매입 목록</b>에서 합계를 볼 수 있습니다.'});
+    s.push({k:'bFixed', t:'money', kick:'매입 2', h:'인테리어·기계·차량처럼 큰돈이 든 매입이 있었나요?', d:inc + ' 세금계산서를 받은 것만 적습니다. 없으면 "없음"을 눌러 주세요.',
+          tip:'이런 지출은 <b>고정자산 매입</b> 칸에 따로 적습니다. 금액이 크면 환급이 나올 수 있고, 세무서가 내용을 확인하는 경우가 많습니다.'});
+    s.push({k:'bCard', t:'money', kick:'매입 3', h:'사업용 카드·현금영수증으로 산 금액은 얼마인가요?', d:inc + ' 사업에 쓴 것만 적어 주세요.',
+          tip:'카드로 샀다고 모두 공제되지는 않습니다. <b>간이과세자·면세사업자에게서 산 것</b>은 빼야 합니다.'});
+    s.push({t:'quiz', kick:'OX 퀴즈 2', h:'사장님 승용차 주유비도 부가세를 공제받을 수 있다?', ans:'X',
+          ex:'일반 승용차의 구입비·주유비·수리비는 공제되지 않습니다. 경차, 9인승 이상 승합차, 화물차는 공제됩니다.'});
+    s.push({k:'bNo', t:'money', small:1, kick:'공제 안 되는 매입', h:'방금 적은 매입 중 승용차 비용이나 접대비는 얼마인가요?', d:inc + ' 승용차 주유·수리비, 거래처 접대 식사비·선물비 등입니다.',
+          tip:'이 금액은 <b>공제받지 못할 매입세액</b> 칸으로 갑니다. 그대로 공제받으면 나중에 가산세와 함께 추징됩니다.'});
+    if(ind === 'food') s.push({k:'bFarm', t:'money', kick:'의제매입', h:'쌀·채소·고기·생선처럼 면세로 산 식재료는 얼마인가요?', d:'계산서나 카드 영수증을 받은 금액만 적어 주세요.',
+          tip:'부가세 없이 산 식재료도 세금을 낸 것으로 보고 빼 주는 <b>의제매입세액공제</b>입니다. 매출에 따라 한도가 있습니다.'});
+  }
+  const q3 = {
+    food:   ['마트에서 카드로 산 채소·고기도 의제매입세액공제를 받을 수 있다?', 'O', '계산서가 없어도 카드 영수증이나 현금영수증이 있으면 됩니다. 다만 사업자등록번호로 받은 현금영수증이어야 하고, 간이과세자는 이 공제를 받을 수 없습니다.'],
+    retail: ['오픈마켓 정산금액(수수료를 뺀 입금액)을 매출로 신고하면 된다?', 'X', '수수료를 빼기 전, 고객이 결제한 금액이 매출입니다. 수수료는 세금계산서를 받아 매입으로 따로 공제받습니다.'],
+    service:['거래처 접대 식사비를 카드로 결제하면 부가세를 공제받을 수 있다?', 'X', '접대비는 카드로 결제해도 부가세가 공제되지 않습니다. 직원 회식비처럼 복리후생 목적의 지출은 공제됩니다.'],
+    rent:   ['임차인이 사업자가 아니면 세금계산서를 안 끊어도 부가세는 내야 한다?', 'O', '세금계산서 발급 여부와 관계없이 상가 임대료에는 부가세가 붙습니다. 받은 월세에 부가세가 포함된 것으로 보고 신고합니다.']
+  }[ind];
+  s.push({t:'quiz', kick:'OX 퀴즈 3', h:q3[0], ans:q3[1], ex:q3[2]});
+  s.push({t:'check', kick:'자가 점검', h:'평소에 이렇게 하고 계신가요?', d:'절세 등급에 반영됩니다.', items:[
+    ['ckCard','사업용 신용카드를 홈택스에 등록해 두었다'],['ckDoc','세금계산서·계산서를 빠짐없이 받고 있다']]});
+  s.push({k:'pre', t:'money', small:1, kick:'마지막', h: simple ? '7월에 세무서 고지서로 낸 부가세가 있나요?' : '10월에 세무서 고지서로 낸 부가세가 있나요?', d:'미리 낸 세금(예정' + (simple ? '부과' : '고지') + ')은 이번 신고에서 빼 줍니다. 없거나 기억나지 않으면 "없음"을 눌러 주세요.',
+          tip:'이 금액을 빼지 않고 신고하면 <b>세금을 두 번 내게 됩니다.</b>'});
+  return s;
+}
+
+/* ---------- 화면 ---------- */
+function show(){
+  steps = build();
+  const st = steps[idx], box = $('#qBox');
+  $('#stepNo').textContent = `${idx + 1} / ${Math.max(steps.length, 12)}`;
+  $('#barFill').style.width = Math.round(idx / Math.max(steps.length, 12) * 100) + '%';
+  let h = `<span class="kicker">${st.kick}</span><h2>${st.h}</h2>${st.d ? `<p class="desc">${st.d}</p>` : ''}`;
+  if(st.t === 'choice'){
+    h += `<div class="opts${st.two ? ' two' : ''}">` + st.opts.map((o, i) => `<button class="opt${A[st.k] === o[0] && A['_' + st.k] === i ? ' on' : ''}" data-v="${o[0]}" data-i="${i}">${o[1]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('') + '</div>';
+  } else if(st.t === 'money'){
+    const bands = st.small ? SMALL : BANDS, cur = st.k in A ? A[st.k] : '';
+    h += `<div class="money"><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${cur === '' ? '' : cur.toLocaleString('ko-KR')}"><span>만원</span></div><div class="read" id="read"></div>
+      <p class="chips-t">정확히 모르면 구간을 골라 주세요</p><div class="chips">${bands.map(b => `<button class="chip" data-m="${b[1]}">${b[0]}</button>`).join('')}</div>`;
+  } else if(st.t === 'quiz'){
+    h += `<div class="opts ox"><button class="opt" data-ox="O">O</button><button class="opt" data-ox="X">X</button></div><div id="verdict"></div>`;
+  } else if(st.t === 'check'){
+    h += st.items.map(it => `<div class="grp"><div class="lbl">${it[1]}</div><div class="chips">${['예','아니요','잘 모르겠음'].map(x => `<button class="chip${A[it[0]] === x ? ' on' : ''}" data-ck="${it[0]}" data-x="${x}">${x}</button>`).join('')}</div></div>`).join('');
+  }
+  h += `<div id="toast"></div>`;
+  if(st.tip) h += `<div class="tip">💡 ${st.tip}</div>`;
+  h += `<div class="acts">${idx ? '<button class="btn back" id="backBtn">이전</button>' : ''}${st.t === 'choice' ? '' : `<button class="btn" id="nextBtn"${st.t === 'quiz' && !('quiz' + idx in A) ? ' hidden' : ''}>다음</button>`}</div>`;
+  box.innerHTML = h;
+  drawSheet();
+
+  if(st.t === 'choice') $$('.opt', box).forEach(b => b.onclick = () => {
+    A[st.k] = b.dataset.v; A['_' + st.k] = +b.dataset.i; next();
+  });
+  if(st.t === 'money'){
+    const inp = $('#amt'), read = $('#read');
+    const sync = () => { const n = +inp.value.replace(/\D/g,''); inp.value = inp.value.replace(/\D/g,'') === '' ? '' : n.toLocaleString('ko-KR'); read.textContent = inp.value === '' ? '' : '= ' + manText(n); };
+    inp.oninput = () => { $$('.chip', box).forEach(c => c.classList.remove('on')); sync(); };
+    inp.onkeydown = e => { if(e.key === 'Enter') $('#nextBtn').click(); };
+    $$('.chip', box).forEach(c => c.onclick = () => { $$('.chip', box).forEach(x => x.classList.remove('on')); c.classList.add('on'); inp.value = c.dataset.m; sync(); A['~' + st.k] = 1; });
+    sync();
+    $('#nextBtn').onclick = () => {
+      if(inp.value === ''){ inp.focus(); read.textContent = '금액을 적거나 구간을 골라 주세요'; return; }
+      A[st.k] = +inp.value.replace(/\D/g,'');
+      const popped = drawSheet();
+      if(popped.length){
+        const r = popped[0];
+        $('#toast').innerHTML = `<div class="toast">신고서 칸이 채워졌습니다${popped.length > 1 ? ` (외 ${popped.length - 1}칸)` : ''}<div class="line"><span>${r.no} ${r.nm}</span><span>${r.txt || won(r.val)}</span></div></div>`;
+        $('#nextBtn').textContent = '계속';
+        $('#nextBtn').onclick = next;
+        inp.disabled = true; $$('.chip', box).forEach(c => c.disabled = true);
+      } else next();
+    };
+  }
+  if(st.t === 'quiz'){
+    const done = pick => {
+      const ok = pick === st.ans;
+      $('#verdict').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><b>${ok ? '정답입니다!' : '아쉽지만 틀렸습니다'} (정답: ${st.ans})</b>${st.ex}<small>일반적인 경우를 기준으로 한 설명이며, 개별 사정에 따라 달라질 수 있습니다.</small></div>`;
+      $$('[data-ox]', box).forEach(b => { b.disabled = true; b.classList.toggle('on', b.dataset.ox === pick); });
+      $('#nextBtn').hidden = false;
+    };
+    if('quiz' + idx in A) done(A['quiz' + idx]);
+    $$('[data-ox]', box).forEach(b => b.onclick = () => { A['quiz' + idx] = b.dataset.ox; A['quizOk' + idx] = b.dataset.ox === st.ans; done(b.dataset.ox); });
+    $('#nextBtn').onclick = next;
+  }
+  if(st.t === 'check'){
+    $$('[data-ck]', box).forEach(b => b.onclick = () => { A[b.dataset.ck] = b.dataset.x; $$(`[data-ck="${b.dataset.ck}"]`, box).forEach(x => x.classList.toggle('on', x === b)); });
+    $('#nextBtn').onclick = () => { if(st.items.some(it => !(it[0] in A))){ $('#toast').innerHTML = '<p class="err">두 가지 모두 골라 주세요.</p>'; return; } next(); };
+  }
+  const back = $('#backBtn'); if(back) back.onclick = () => { idx--; show(); scrollTop(); };
+}
+const scrollTop = () => { if(innerWidth < 900) window.scrollTo({top:0, behavior:'smooth'}); };
+function next(){
+  steps = build();
+  if(idx + 1 >= steps.length) return finish();
+  idx++; show(); scrollTop();
+}
+
+/* ---------- 결과 ---------- */
+function score(){
+  const qs = Object.keys(A).filter(k => k.startsWith('quizOk'));
+  let p = qs.filter(k => A[k]).length * 20;
+  if(A.ckCard === '예') p += 20;
+  if(A.ckDoc === '예') p += 20;
+  const g = p >= 80 ? ['절세고수','기본기가 탄탄합니다. 이제 놓친 공제만 챙기면 됩니다.'] : p >= 50 ? ['절세중수','대체로 잘하고 계십니다. 몇 가지만 다듬으면 세금이 줄어듭니다.'] : ['절세새내기','지금 알아 두면 다음 신고부터 달라집니다.'];
+  return {p, name:g[0], msg:g[1]};
+}
+function rangeText(n){
+  const abs = Math.abs(n), unit = abs >= 5e6 ? 5e5 : 1e5;
+  let lo = Math.floor(abs * 0.9 / unit) * unit, hi = Math.ceil(abs * 1.1 / unit) * unit;
+  if(hi <= lo) hi = lo + unit;
+  const f = x => x >= 1e8 ? (x / 1e8).toFixed(2).replace(/\.?0+$/,'') + '억' : Math.round(x / 1e4).toLocaleString('ko-KR') + '만';
+  return `약 ${f(lo)} ~ ${f(hi)}원`;
+}
+function missed(o){
+  const m = [], ind = A.ind, simple = A.type === 'simple';
+  if(simple){
+    if(o.exempt) m.push(['납부의무는 면제되지만 신고는 해야 합니다', '1년 매출이 4,800만 원 미만이면 세금은 내지 않습니다. 다만 신고를 빠뜨리면 다음 해 세금 계산과 각종 증명 발급에 문제가 생길 수 있습니다.']);
+    m.push(['일반과세자로 바뀌는 시점', '매출이 늘면 다음 해 7월부터 일반과세자로 전환될 수 있습니다. 전환 시점의 재고와 설비에 대한 세금 정산을 미리 따져 봐야 합니다.']);
+    if(ind === 'service') m.push(['업종에 따라 달라지는 부가가치율', '이 게임은 서비스업을 30%로 계산했습니다. 전문·과학·기술 서비스업처럼 40%가 적용되는 업종이면 세금이 더 나옵니다.']);
+  } else {
+    if(ind === 'food'){
+      if(v('bFarm') > o.farmCap) m.push(['의제매입세액이 한도에 걸렸습니다', `적어 주신 면세 식재료 ${won(v('bFarm'))}원 중 ${won(o.farmCap)}원까지만 공제됩니다. 매입 시기를 조절할 여지가 있는지 살펴볼 수 있습니다.`]);
+      m.push(['면세 식재료 증빙', '계산서·카드·현금영수증 중 하나가 있어야 의제매입세액공제를 받습니다. 시장에서 현금으로 사고 증빙을 받지 않은 금액은 빠집니다.']);
+    }
+    if(v('bFixed') > 0) m.push(['큰 지출은 조기환급을 받을 수 있습니다', '인테리어나 기계 같은 설비 투자는 신고기한을 기다리지 않고 미리 환급받는 제도가 있습니다. 공제되는 지출과 안 되는 지출도 나눠야 합니다.']);
+    if(o.cardCr > 0) m.push(['신용카드 발행공제의 한도와 대상', `이번 계산에는 ${won(o.cardCr)}원을 넣었습니다. 이 공제는 1년 합계 1,000만 원이 한도라 상반기에 받은 금액을 빼야 하고, 직전 연도 매출이 10억 원을 넘으면 받을 수 없습니다.`]);
+    if(ind === 'retail') m.push(['오픈마켓 매출의 중복과 누락', '카드 매출, 현금영수증 매출, 오픈마켓 판매자료가 서로 겹치거나 빠지기 쉽습니다. 플랫폼별 자료를 대조해야 정확한 매출이 나옵니다.']);
+    if(ind === 'rent') m.push(['간주임대료와 관리비', '보증금에 대한 간주임대료는 임대인이 부담하는 것이 원칙입니다. 임차인에게 받는 관리비도 내용에 따라 매출에 넣어야 합니다.']);
+    if(o.pay < 0) m.push(['환급 신고는 세무서가 확인합니다', '매입이 매출보다 많아 환급이 예상됩니다. 환급 신고는 증빙 요청이 오는 경우가 많아 자료를 미리 갖춰 두어야 합니다.']);
+  }
+  if(A.ckCard !== '예') m.push(['사업용 카드 등록', '홈택스에 사업용 신용카드를 등록해 두면 매입 내역이 자동으로 모입니다. 등록 전 사용분은 카드사 자료를 따로 받아야 공제받을 수 있습니다.']);
+  m.push(['카드로 산 것 중 공제 안 되는 항목', '간이과세자·면세사업자에게서 산 것, 사업과 관련 없는 지출은 공제에서 빼야 합니다. 건별로 가려내는 작업이 필요합니다.']);
+  return m.slice(0, 5);
+}
+function finish(){
+  const o = calc(), sc = score(), refund = o.final < 0;
+  const head = o.exempt && !o.pre ? '납부할 세금 없음 (납부의무 면제)' : (refund ? '환급 ' : '') + rangeText(o.final);
+  $('#play').hidden = true; $('#sheet').remove();
+  const R = $('#result'); R.hidden = false;
+  R.innerHTML = `<div class="cols"><div>
+    <div class="res">
+      <h2>신고서를 모두 채웠습니다</h2>
+      <div class="grade"><div class="score" style="--p:${sc.p}"><i>${sc.p}</i></div><div><b>${sc.name}</b><span>${sc.msg}</span></div></div>
+      <div class="range" id="rangeBox"><small>${refund ? '예상 환급세액' : '예상 납부세액'} (${A.type === 'simple' ? '간이과세자' : '일반과세자'} · ${INDNAME[A.ind]})</small><b id="rangeAmt">${head}</b></div>
+      <div class="share"><button class="btn ghost" id="shareBtn">결과 공유하기</button><button class="btn ghost" id="againBtn">다시 하기</button></div>
+      <p class="note">적어 주신 금액만으로 계산한 참고용 결과입니다. 신고·납부기한은 ${C.period.due}입니다.</p>
+    </div>
+    <div class="res lock" id="lockBox">
+      <h3>🔒 정확한 금액과 놓치기 쉬운 항목 보기</h3>
+      <ul><li>원 단위까지 계산한 예상 세액</li><li>사장님 답변을 바탕으로 고른, 놓치기 쉬운 항목 정리</li></ul>
+      <input type="tel" id="ph" inputmode="numeric" placeholder="휴대폰 번호 (010-0000-0000)" autocomplete="tel">
+      <label class="ck"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다. (필수)<small>수집 항목: 휴대폰 번호, 게임에 적은 금액과 결과 / 목적: 결과 제공, 신고대리 안내 / 보유: 1년 / 전송 서비스 Formspree(미국)를 거쳐 사무소로 전달됩니다. 동의하지 않으면 정확한 금액 보기를 이용할 수 없습니다.</small></span></label>
+      <label class="ck"><input type="checkbox" id="wantCall"><span>부가세 신고대리 안내 연락을 받겠습니다. (선택)<small>체크하신 분께만 세무사가 연락드립니다.</small></span></label>
+      <p class="err" id="lockErr" hidden></p>
+      <button class="btn" id="unlockBtn">정확한 금액 보기</button>
+    </div>
+    <div class="res" id="openBox" hidden></div>
+  </div><div class="sheet" id="sheet"></div></div>`;
+  lastShown = {}; drawSheet(head);
+  window.scrollTo({top:0});
+
+  $('#againBtn').onclick = () => location.reload();
+  $('#shareBtn').onclick = async e => {
+    const text = `부가세 신고서 채우기 게임에서 "${sc.name}" (${sc.p}점)이 나왔습니다. 3분이면 예상 부가세를 알 수 있어요.`;
+    try{
+      if(navigator.share) await navigator.share({title:'부가세 신고서 채우기 게임', text, url:C.shareUrl});
+      else { await navigator.clipboard.writeText(text + ' ' + C.shareUrl); e.target.textContent = '링크가 복사되었습니다'; }
+    }catch(_){}
+  };
+  const ph = $('#ph');
+  ph.oninput = () => { const d = ph.value.replace(/\D/g,'').slice(0,11); ph.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d+)/,'$1-$2-$3') : d.length > 3 ? d.replace(/(\d{3})(\d+)/,'$1-$2') : d; };
+  $('#unlockBtn').onclick = async () => {
+    const err = $('#lockErr'), btn = $('#unlockBtn'), fail = t => { err.textContent = t; err.hidden = false; };
+    err.hidden = true;
+    if(!/^01\d{8,9}$/.test(ph.value.replace(/\D/g,''))) return fail('휴대폰 번호를 확인해 주세요.');
+    if(!$('#agree').checked) return fail('개인정보 수집·이용에 동의해 주세요.');
+    const want = $('#wantCall').checked, s = rows();
+    const body = {_subject:`[부가세 게임] ${want ? '연락 희망' : '연락 원치 않음'} · ${INDNAME[A.ind]} · ${refund ? '환급 ' : ''}${won(Math.abs(o.final))}원`,
+      '연락처':ph.value, '신고대리 안내 연락':want ? '희망함' : '원하지 않음 (연락하지 마세요)', '사업자 유형':A.type === 'simple' ? '간이과세자' : '일반과세자', '업종':INDNAME[A.ind],
+      '예상 세액':(refund ? '환급 ' : '납부 ') + won(Math.abs(o.final)) + '원', '절세 등급':`${sc.name} (${sc.p}점)`,
+      '신고서':s.rows.filter(r => !r.sec && !r.fin).map(r => `${r.no} ${r.nm}: ${r.txt || won(r.val)}`).join('\n'),
+      '구간으로 답한 항목':Object.keys(A).filter(k => k[0] === '~').length + '개'};
+    btn.disabled = true; btn.textContent = '확인 중…';
+    if(C.endpoint) try{
+      const res = await fetch(C.endpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(body)});
+      if(!res.ok) throw 0;
+    }catch(_){
+      btn.disabled = false; btn.textContent = '정확한 금액 보기';
+      return fail(`전송 중 문제가 생겼습니다. 잠시 후 다시 눌러 주시거나 ${C.phone}로 전화 주세요.`);
+    }
+    reveal(o, refund, want);
+  };
+}
+function reveal(o, refund, want){
+  const exact = (refund ? '환급 ' : '') + won(Math.abs(o.final)) + '원';
+  $('#rangeBox').classList.add('exact'); $('#rangeAmt').textContent = exact;
+  lastShown = {}; drawSheet(exact, true);
+  $('#lockBox').hidden = true;
+  const box = $('#openBox'); box.hidden = false;
+  box.innerHTML = `<h2>놓치기 쉬운 항목</h2>
+    <ul class="miss">${missed(o).map(m => `<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ul>
+    <div class="cta">
+      <a class="btn" href="${C.homeUrl}?type=vat">이 내용으로 신고대리 접수하기</a>
+      <a class="btn ghost" href="tel:${C.phone.replace(/\D/g,'')}">전화 상담 ${C.phone}</a>
+    </div>
+    <p class="note">${want ? '남겨 주신 번호로 세무사가 연락드리겠습니다. ' : ''}위 항목은 증빙을 직접 봐야 판단할 수 있어 이 게임에서는 계산하지 않았습니다.</p>`;
+  box.scrollIntoView({block:'start', behavior:'smooth'});
+}
+
+$('#startBtn').onclick = () => { $('#intro').hidden = true; $('#play').hidden = false; idx = 0; show(); window.scrollTo({top:0}); };
+window.__game = {A, calc};   // 점검용
+})();
+</script>
+</body>
+</html>
