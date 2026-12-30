@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google 태그 (방문 통계) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-KMMXM6HT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  /* 단계별 집계: 이름·연락처·금액 등 입력 내용은 보내지 않습니다 */
+  function track(name, p){ try{ gtag('event', name, p || {}); }catch(_){} }
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>지역가입자 전환 보험료 비교</title>

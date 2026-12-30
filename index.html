@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google 태그 (방문 통계) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-KMMXM6HT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  /* 단계별 집계: 이름·연락처·금액 등 입력 내용은 보내지 않습니다 */
+  function track(name, p){ try{ gtag('event', name, p || {}); }catch(_){} }
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신보현세무회계사무소 | 인천 청라·루원시티 세무사 (기장·상속·증여·양도)</title>
@@ -410,7 +419,7 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
       </div>
       <div class="season-act">
         <a href="#request" class="btn" data-pick="부가가치세 신고">신고대리 접수하기</a>
-        <a href="vat-game.html" class="btn ghost">예상 부가세 계산해 보기</a>
+        <a href="vat-game.html" class="btn ghost" onclick="track('banner_game_click')">예상 부가세 계산해 보기</a>
         <a class="btn ghost" data-tel href="tel:0323413414">전화 상담 <span data-c="phone">032-341-3414</span></a>
       </div>
     </div>
@@ -830,6 +839,7 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
                 <tr><th>이용 목적</th><td>세무 상담 및 의뢰 접수, 상담 결과 안내</td></tr>
                 <tr><th>보유 기간</th><td><span data-c="retention"></span> 파기 (업무 계약 체결 시 관계 법령에 따라 보관)</td></tr>
                 <tr data-hide-empty="endpoint"><th>처리 위탁 · 국외 이전</th><td>접수 내용을 사무소 이메일로 전달하기 위해 폼 전송 서비스 Formspree(미국 소재)를 이용하며, 접수 시 위 수집 항목이 해당 서비스의 서버를 거쳐 전달됩니다.</td></tr>
+                <tr><th>방문 통계</th><td>이용 현황 파악을 위해 Google Analytics(미국 소재 Google LLC)로 방문 기록(쿠키, 접속 기기·경로)을 수집합니다. 양식에 입력한 성함·연락처·의뢰 내용은 여기에 전송되지 않습니다.</td></tr>
                 <tr><th>거부 권리</th><td>동의를 거부하실 수 있으며, 이 경우 온라인 접수가 제한됩니다.</td></tr>
               </table>
             </details>
@@ -1062,6 +1072,7 @@ footer{padding:30px 0 96px;font-size:13.5px;color:var(--ink-3);text-align:center
         });
         if(!res.ok) throw new Error(res.status);
         sent = true;
+        track('intake_submit', {work: data['업무']});
       }catch(_){
         btn.disabled = false; btn.textContent = '의뢰 접수하기';
         return fail(`전송 중 문제가 생겼습니다. 잠시 후 다시 시도하시거나 ${CONFIG.phone}로 전화 주세요.`);

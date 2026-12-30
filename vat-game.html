@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google 태그 (방문 통계) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-KMMXM6HT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  /* 단계별 집계: 이름·연락처·금액 등 입력 내용은 보내지 않습니다 */
+  function track(name, p){ try{ gtag('event', name, p || {}); }catch(_){} }
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>부가세 신고서 채우기 게임 | 신보현세무회계사무소</title>
@@ -231,7 +240,7 @@ footer{padding:0 0 40px;text-align:center;font-size:13px;color:var(--ink-3)}
       <div><span>(27) 납부할 세액</span><span class="hid">? ? ?</span></div>
     </div>
     <button class="btn" id="startBtn">▶ 도전하기</button>
-    <p class="skip"><a href="https://sbhtax.co.kr/?type=vat#request">계산 없이 바로 신고대리 접수하기 →</a></p>
+    <p class="skip"><a href="https://sbhtax.co.kr/?type=vat#request" onclick="track('game_skip_to_form')">계산 없이 바로 신고대리 접수하기 →</a></p>
     <p class="fine">회원가입 없이 바로 시작합니다. 정확한 숫자를 몰라도 구간만 골라도 됩니다.</p>
   </section>
 
@@ -540,6 +549,7 @@ function finish(){
   const head = o.exempt && !o.pre ? '납부할 세금 없음 (납부의무 면제)' : (refund ? '환급 ' : '') + rangeText(o.final);
   $('#play').hidden = true; $('#sheet').remove();
   const R = $('#result'); R.hidden = false;
+  track('game_complete', {source: SRC, biz_type: A.type, industry: A.ind});
   R.innerHTML = `<div class="cols"><div>
     <div class="res">
       <h2>신고서를 모두 채웠습니다</h2>
@@ -589,6 +599,7 @@ function finish(){
     if(C.endpoint) try{
       const res = await fetch(C.endpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(body)});
       if(!res.ok) throw 0;
+      track('game_unlock', {source: SRC, want_contact: want ? 'yes' : 'no'}); if(want) track('game_intake', {source: SRC, via: 'unlock'});
     }catch(_){
       btn.disabled = false; btn.textContent = '정확한 금액 보기';
       return fail(`전송 중 문제가 생겼습니다. 잠시 후 다시 눌러 주시거나 ${C.phone}로 전화 주세요.`);
@@ -620,6 +631,7 @@ function reveal(o, refund, want){
       if(C.endpoint) try{
         const res = await fetch(C.endpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(body)});
         if(!res.ok) throw 0;
+        track('game_intake', {source: SRC, via: 'button'});
       }catch(_){
         btn.disabled = false; btn.textContent = '이 내용 그대로 신고대리 접수하기';
         err.textContent = `전송 중 문제가 생겼습니다. 잠시 후 다시 눌러 주시거나 ${C.phone}로 전화 주세요.`; err.hidden = false; return;
@@ -636,7 +648,8 @@ function reveal(o, refund, want){
   draw('sp1',["....hhhhhh....","...hhhhhhhh...","...ssssssss...","...sksssks....","...ssssssss...","....ssmmss....","..aaaaaaaaaa..",".saawwwwwwaas.",".saawwwwwwaas.",".s.awwwwwwa.s.","...awwwwwwa...","...aaaaaaaa...","...bb....bb...","..kkk....kkk.."],{h:'#3a2a1e',s:'#f3c9a0',k:'#05070f',m:'#b5523f',a:'#274e79',w:'#f4f1e4',b:'#44506b'});
   draw('sp2',["..r........r..","..rr......rr..",".rrrrrrrrrrrr.","rrrrrrrrrrrrrr","rrwwwrrrrwwwrr","rrwkwrrrrwkwrr","rrrrrrrrrrrrrr","rrrkkkkkkkkrrr","rrrkwkwkwkkrrr","rrrkkkkkkkkrrr","rrrrrrrrrrrrrr",".rrrrrrrrrrrr.",".rr.rr..rr.rr.",".r...r..r...r."],{r:'#e2503f',w:'#fff',k:'#10162b'});
 })();
-$('#startBtn').onclick = () => { $('#intro').hidden = true; $('#play').hidden = false; idx = 0; show(); window.scrollTo({top:0}); };
+const SRC = new URLSearchParams(location.search).get('from') || 'direct';
+$('#startBtn').onclick = () => { track('game_start', {source: SRC}); $('#intro').hidden = true; $('#play').hidden = false; idx = 0; show(); window.scrollTo({top:0}); };
 window.__game = {A, calc};   // 점검용
 })();
 </script>
