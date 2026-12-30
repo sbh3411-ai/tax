@@ -12,7 +12,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>부가세 신고서 채우기 게임 | 신보현세무회계사무소</title>
+<title>사장님 VS 부가세: 예상 부가세 계산 게임 | 신보현세무회계사무소</title>
 <meta name="description" content="매출과 매입을 하나씩 넣으면 부가가치세 신고서 칸이 채워집니다. 3분 만에 예상 부가세와 절세 등급을 확인해 보세요. 인천 청라·루원시티 신보현세무회계사무소.">
 <link rel="canonical" href="https://sbhtax.co.kr/vat-game.html">
 <meta property="og:type" content="website">
@@ -176,6 +176,10 @@ header{background:rgba(247,244,237,.94);border-bottom:1px solid var(--line);posi
 .grade .score{flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6e1d3 0);display:grid;place-items:center}
 .grade .score i{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:24px;color:var(--green)}
 .grade b{display:block;font-size:24px;letter-spacing:-.02em}
+.bout{margin-top:14px;background:#10162b;border:3px solid #f2b632;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.bout em{flex:none;font-style:normal;font-family:Galmuri11,monospace;font-weight:700;font-size:18px;color:#f2b632;white-space:nowrap}
+.bout p{margin:0;font-size:14.5px;line-height:1.5;color:#f4f1e4}
+@media (max-width:420px){.bout{flex-direction:column;align-items:flex-start;gap:6px}}
 .grade span{font-size:14.5px;color:var(--ink-2)}
 .range{margin-top:18px;padding:18px;border-radius:14px;background:var(--green);color:#fff;text-align:center}
 .range small{display:block;font-size:14px;color:#c9d9ea}
@@ -230,7 +234,7 @@ footer{padding:0 0 40px;text-align:center;font-size:13px;color:var(--ink-3)}
       <div class="ring"><svg class="p1" id="sp1"></svg><span class="vs">VS</span><svg class="p2" id="sp2"></svg></div>
       <div class="cap">얼마짜리 상대인지 3분이면 알 수 있습니다</div>
     </div>
-    <span class="eyebrow">부가세 신고서 채우기 게임</span>
+    <span class="eyebrow">사장님 VS 부가세 · 신고서 채우기 게임</span>
     <h1>질문에 답하면<br><em>신고서 칸이 채워집니다</em></h1>
     <p>매출과 매입을 하나씩 넣어 보세요. 3분이면 예상 부가세와 내 절세 등급이 나옵니다.</p>
     <div class="demo" aria-hidden="true">
@@ -514,7 +518,14 @@ function score(){
   if(A.ckCard === '예') p += 20;
   if(A.ckDoc === '예') p += 20;
   const g = p >= 80 ? ['절세고수','기본기가 탄탄합니다. 이제 놓친 공제만 챙기면 됩니다.'] : p >= 50 ? ['절세중수','대체로 잘하고 계십니다. 몇 가지만 다듬으면 세금이 줄어듭니다.'] : ['절세새내기','지금 알아 두면 다음 신고부터 달라집니다.'];
-  return {p, name:g[0], msg:g[1]};
+  // 대결 판정 (점수 0~100, 20점 단위)
+  const v = p >= 100 ? ['퍼펙트 KO','부가세가 먼저 수건을 던졌습니다.']
+          : p >= 80  ? ['KO승','부가세 다리에 힘이 풀렸습니다. 마무리만 남았습니다.']
+          : p >= 60  ? ['판정승','이기긴 했는데 몇 대 맞았습니다. 맞은 데가 공제 빠진 곳입니다.']
+          : p >= 40  ? ['무승부','승부는 연장전으로. 진짜 경기는 신고서에서 가려집니다.']
+          : p >= 20  ? ['판정패','가드가 내려가 있었습니다. 코치 한 명만 붙으면 달라집니다.']
+          :            ['1라운드 다운','괜찮습니다. 부가세는 원래 초보에게 세게 나옵니다. 코치 입장하겠습니다.'];
+  return {p, name:g[0], msg:g[1], bout:v[0], line:v[1]};
 }
 function rangeText(n){
   const abs = Math.abs(n), unit = abs >= 5e6 ? 5e5 : 1e5;
@@ -554,6 +565,7 @@ function finish(){
     <div class="res">
       <h2>신고서를 모두 채웠습니다</h2>
       <div class="grade"><div class="score" style="--p:${sc.p}"><i>${sc.p}</i></div><div><b>${sc.name}</b><span>${sc.msg}</span></div></div>
+      <div class="bout"><em>${sc.bout}</em><p>${sc.line}</p></div>
       <div class="range" id="rangeBox"><small>${refund ? '예상 환급세액' : '예상 납부세액'} (${A.type === 'simple' ? '간이과세자' : '일반과세자'} · ${INDNAME[A.ind]})</small><b id="rangeAmt">${head}</b></div>
       <div class="share"><button class="btn ghost" id="shareBtn">결과 공유하기</button><button class="btn ghost" id="againBtn">다시 하기</button></div>
       <p class="note">적어 주신 금액만으로 계산한 참고용 결과입니다. 신고·납부기한은 ${C.period.due}입니다.</p>
@@ -576,9 +588,9 @@ function finish(){
 
   $('#againBtn').onclick = () => location.reload();
   $('#shareBtn').onclick = async e => {
-    const text = `부가세 신고서 채우기 게임에서 "${sc.name}" (${sc.p}점)이 나왔습니다. 3분이면 예상 부가세를 알 수 있어요.`;
+    const text = `사장님 VS 부가세, 내 결과는 "${sc.bout}" (${sc.name} ${sc.p}점). 3분이면 예상 부가세를 알 수 있어요.`;
     try{
-      if(navigator.share) await navigator.share({title:'부가세 신고서 채우기 게임', text, url:C.shareUrl});
+      if(navigator.share) await navigator.share({title:'사장님 VS 부가세', text, url:C.shareUrl});
       else { await navigator.clipboard.writeText(text + ' ' + C.shareUrl); e.target.textContent = '링크가 복사되었습니다'; }
     }catch(_){}
   };
